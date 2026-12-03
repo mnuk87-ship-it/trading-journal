@@ -300,7 +300,10 @@ export function getDrawdownStats(trades: TradeDTO[], startingBalance: number): D
   curve.forEach((p, i) => {
     if (p.balance >= peak) {
       if (inDrawdown) {
+        // Drawdown končí dnem, kdy se zůstatek vrátil na maximum - ten se
+        // počítá do délky stejně jako v průměru (`durations`).
         durations.push(i - ddStart);
+        longest = Math.max(longest, i - ddStart);
         if (recoveryDays === null) recoveryDays = i - ddStart;
       }
       peak = p.balance;

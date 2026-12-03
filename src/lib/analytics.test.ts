@@ -232,12 +232,47 @@ describe("equity křivka a drawdown", () => {
     expect(a.calendar.every((d) => d.returnPercent === null)).toBe(true);
   });
 
-  // ZNÁMÁ CHYBA: "nejdelší drawdown" nezapočítá den zotavení, kdežto "průměrná
-  // délka" ano. Tady: drawdown trval 2 dny (06.–07. 1.), nejdelší ukazuje 1,
-  // průměr 2. `it.fails` projde, dokud chyba trvá - po opravě ho změnit na `it`.
-  it.fails("nejdelší drawdown odpovídá průměrné délce u jediného drawdownu", () => {
+  it("délka drawdownu zahrnuje den zotavení (nejdelší i průměrná)", () => {
+    // 05. 1. maximum, 06. 1. ztráta, 07. 1. zpět na maximu => drawdown 2 dny
     const dd = getDrawdownStats(WEEK.slice(0, 3), 10000);
-    expect(dd.longestDays).toBe(dd.averageDays);
+    expect(dd.longestDays).toBe(2);
+    expect(dd.averageDays).toBe(2);
+    expect(dd.recoveryDays).toBe(2);
+  });
+
+  it("neukončený drawdown se počítá do nejdelšího, ne do průměru", () => {
+    // maximum 05. 1., pak tři ztrátové dny bez zotavení
+    const dd = getDrawdownStats(
+      [
+        closedTrade("2026-01-05", 1000),
+        closedTrade("2026-01-06", -100),
+        closedTrade("2026-01-07", -100),
+        closedTrade("2026-01-08", -100),
+      ],
+      10000
+    );
+    expect(dd.longestDays).toBe(3);
+    expect(dd.averageDays).toBe(0);
+    expect(dd.recoveryDays).toBeNull();
+  });
+
+  it("nejdelší vybere delší ze dvou drawdownů", () => {
+    // DD1: 06.–07. (2 dny), DD2: 09.–12. (4 dny, zotaveno 12. 1.)
+    const dd = getDrawdownStats(
+      [
+        closedTrade("2026-01-05", 100),
+        closedTrade("2026-01-06", -50),
+        closedTrade("2026-01-07", 50),
+        closedTrade("2026-01-08", 100),
+        closedTrade("2026-01-09", -50),
+        closedTrade("2026-01-10", -50),
+        closedTrade("2026-01-11", 50),
+        closedTrade("2026-01-12", 100),
+      ],
+      10000
+    );
+    expect(dd.longestDays).toBe(4);
+    expect(dd.averageDays).toBe(3);
   });
 });
 
