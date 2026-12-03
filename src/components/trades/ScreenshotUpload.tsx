@@ -30,8 +30,24 @@ export function ScreenshotUpload({
       const formData = new FormData();
       formData.append("file", file);
       const res = await fetch("/api/upload", { method: "POST", body: formData });
-      const data = await res.json();
-      if (!res.ok) throw new Error(data.error ?? "Chyba uploadu");
+
+      // Server může za chybových stavů (např. neočekávaná výjimka, timeout
+      // proxy apod.) vrátit prázdné tělo nebo čistý text místo JSON - nejdřív
+      // přečteme text a až poté se ho pokusíme naparsovat, aby res.json()
+      // nikdy nevyhodil nezachycenou SyntaxError.
+      const text = await res.text();
+      let data: { url?: string; error?: string } = {};
+      if (text) {
+        try {
+          data = JSON.parse(text);
+        } catch {
+          // Odpověď nebyla JSON (typicky HTML/text chybová stránka) -
+          // použijeme obecnou hlášku podle HTTP stavu níže.
+        }
+      }
+
+      if (!res.ok) throw new Error(data.error ?? `Nahrání se nezdařilo (HTTP ${res.status})`);
+      if (!data.url) throw new Error("Server nevrátil platnou odpověď");
       onChange(data.url);
     } catch (e) {
       setError(e instanceof Error ? e.message : "Chyba uploadu");
@@ -46,7 +62,7 @@ export function ScreenshotUpload({
       <div className="border border-dashed border-card-border rounded-lg p-3 flex flex-col items-center gap-2 bg-surface-2">
         {value ? (
           <div className="relative w-full h-40">
-            <Image src={value} alt={label} fill className="object-contain rounded-md" unoptimized />
+            <Image src={value} alt={`${type} screenshot - ${label}`} fill className="object-contain rounded-md" unoptimized />
           </div>
         ) : (
           <span className="text-xs text-muted-2 py-6">{uploading ? "Nahrávám..." : "PNG, JPG nebo WEBP"}</span>

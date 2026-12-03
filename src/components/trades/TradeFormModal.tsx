@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useMemo, useState } from "react";
+import { useMemo, useState } from "react";
 import { useTradeModal } from "@/contexts/TradeModalContext";
 import { useAccount } from "@/contexts/AccountContext";
 import { useStrategies, useInstruments } from "@/hooks/useStrategies";
@@ -171,81 +171,93 @@ export function TradeFormModal() {
   const [newStrategyName, setNewStrategyName] = useState("");
   const [newInstrument, setNewInstrument] = useState("");
 
-  useEffect(() => {
-    if (!open) return;
-    setTab("basic");
-    setErrors({});
-    setGeneralError(null);
-    if (editingTrade) {
-      setForm({
-        instrument: editingTrade.instrument,
-        direction: editingTrade.direction,
-        date: editingTrade.date,
-        time: editingTrade.time,
-        session: editingTrade.session,
-        timeframe: editingTrade.timeframe,
-        entryPrice: String(editingTrade.entryPrice),
-        stopLoss: String(editingTrade.stopLoss),
-        takeProfit: editingTrade.takeProfit !== null ? String(editingTrade.takeProfit) : "",
-        exitPrice: editingTrade.exitPrice !== null ? String(editingTrade.exitPrice) : "",
-        exitTime: editingTrade.exitTime ?? "",
-        positionSize: String(editingTrade.positionSize),
-        riskPercentInput: editingTrade.riskPercent !== null ? String(editingTrade.riskPercent.toFixed(2)) : "1",
-        fees: String(editingTrade.fees),
-        mfe: editingTrade.mfe !== null ? String(editingTrade.mfe) : "",
-        mae: editingTrade.mae !== null ? String(editingTrade.mae) : "",
-        strategyId: editingTrade.strategyId ?? "",
-        entryReason: editingTrade.entryReason ?? "",
-        marketCondition: editingTrade.marketCondition ?? "",
-        trend: editingTrade.trend ?? "",
-        marketType: editingTrade.marketType ?? "",
-        isAPlus: editingTrade.isAPlus,
-        movedSL: editingTrade.movedSL,
-        tookPartial: editingTrade.tookPartial,
-        partialPercent: editingTrade.partialPercent !== null ? String(editingTrade.partialPercent) : "",
-        numPartials: editingTrade.numPartials !== null ? String(editingTrade.numPartials) : "",
-        avgExitPrice: editingTrade.avgExitPrice !== null ? String(editingTrade.avgExitPrice) : "",
-        followedPlan: editingTrade.followedPlan,
-        revengeTrade: editingTrade.revengeTrade,
-        overtraded: editingTrade.overtraded,
-        accordingToSetup: editingTrade.accordingToSetup,
-        emotionBefore: editingTrade.emotionBefore ?? "",
-        emotionAfter: editingTrade.emotionAfter ?? "",
-        confidence: editingTrade.confidence !== null ? String(editingTrade.confidence) : "",
-        discipline: editingTrade.discipline !== null ? String(editingTrade.discipline) : "",
-        patience: editingTrade.patience !== null ? String(editingTrade.patience) : "",
-        stress: editingTrade.stress !== null ? String(editingTrade.stress) : "",
-        notesSeen: editingTrade.notesSeen ?? "",
-        notesGood: editingTrade.notesGood ?? "",
-        notesBad: editingTrade.notesBad ?? "",
-        notesNext: editingTrade.notesNext ?? "",
-        tags: editingTrade.tags.map((t) => t.name).join(", "),
-        confluences: [...editingTrade.confluences],
+  // Render-phase adjustment (viz https://react.dev/learn/you-might-not-need-an-effect#adjusting-some-state-when-a-prop-changes):
+  // při otevření modalu / změně editovaného obchodu / změně účtu okamžitě
+  // (synchronně během renderu, ne v efektu) resetujeme formulář - bez
+  // setState voleného přímo v efektu. Odpovídá přesně původním
+  // závislostem efektu [open, editingTrade, account].
+  const [prevOpen, setPrevOpen] = useState(open);
+  const [prevEditingTrade, setPrevEditingTrade] = useState(editingTrade);
+  const [prevAccount, setPrevAccount] = useState(account);
+  if (open !== prevOpen || editingTrade !== prevEditingTrade || account !== prevAccount) {
+    setPrevOpen(open);
+    setPrevEditingTrade(editingTrade);
+    setPrevAccount(account);
+    if (open) {
+      setTab("basic");
+      setErrors({});
+      setGeneralError(null);
+      if (editingTrade) {
+        setForm({
+          instrument: editingTrade.instrument,
+          direction: editingTrade.direction,
+          date: editingTrade.date,
+          time: editingTrade.time,
+          session: editingTrade.session,
+          timeframe: editingTrade.timeframe,
+          entryPrice: String(editingTrade.entryPrice),
+          stopLoss: String(editingTrade.stopLoss),
+          takeProfit: editingTrade.takeProfit !== null ? String(editingTrade.takeProfit) : "",
+          exitPrice: editingTrade.exitPrice !== null ? String(editingTrade.exitPrice) : "",
+          exitTime: editingTrade.exitTime ?? "",
+          positionSize: String(editingTrade.positionSize),
+          riskPercentInput: editingTrade.riskPercent !== null ? String(editingTrade.riskPercent.toFixed(2)) : "1",
+          fees: String(editingTrade.fees),
+          mfe: editingTrade.mfe !== null ? String(editingTrade.mfe) : "",
+          mae: editingTrade.mae !== null ? String(editingTrade.mae) : "",
+          strategyId: editingTrade.strategyId ?? "",
+          entryReason: editingTrade.entryReason ?? "",
+          marketCondition: editingTrade.marketCondition ?? "",
+          trend: editingTrade.trend ?? "",
+          marketType: editingTrade.marketType ?? "",
+          isAPlus: editingTrade.isAPlus,
+          movedSL: editingTrade.movedSL,
+          tookPartial: editingTrade.tookPartial,
+          partialPercent: editingTrade.partialPercent !== null ? String(editingTrade.partialPercent) : "",
+          numPartials: editingTrade.numPartials !== null ? String(editingTrade.numPartials) : "",
+          avgExitPrice: editingTrade.avgExitPrice !== null ? String(editingTrade.avgExitPrice) : "",
+          followedPlan: editingTrade.followedPlan,
+          revengeTrade: editingTrade.revengeTrade,
+          overtraded: editingTrade.overtraded,
+          accordingToSetup: editingTrade.accordingToSetup,
+          emotionBefore: editingTrade.emotionBefore ?? "",
+          emotionAfter: editingTrade.emotionAfter ?? "",
+          confidence: editingTrade.confidence !== null ? String(editingTrade.confidence) : "",
+          discipline: editingTrade.discipline !== null ? String(editingTrade.discipline) : "",
+          patience: editingTrade.patience !== null ? String(editingTrade.patience) : "",
+          stress: editingTrade.stress !== null ? String(editingTrade.stress) : "",
+          notesSeen: editingTrade.notesSeen ?? "",
+          notesGood: editingTrade.notesGood ?? "",
+          notesBad: editingTrade.notesBad ?? "",
+          notesNext: editingTrade.notesNext ?? "",
+          tags: editingTrade.tags.map((t) => t.name).join(", "),
+          confluences: [...editingTrade.confluences],
 
-        rsi15mCrossed: editingTrade.rsi15mCrossed,
-        rsi15mDirection: editingTrade.rsi15mDirection ?? "",
-        rsi15mValue: editingTrade.rsi15mValue !== null ? String(editingTrade.rsi15mValue) : "",
-        rsi15mCrossTime: editingTrade.rsi15mCrossTime ?? "",
-        rsi15mCandlesToEntry: editingTrade.rsi15mCandlesToEntry !== null ? String(editingTrade.rsi15mCandlesToEntry) : "",
-        rsi5mCrossed: editingTrade.rsi5mCrossed,
-        rsi5mDirection: editingTrade.rsi5mDirection ?? "",
-        rsi5mValue: editingTrade.rsi5mValue !== null ? String(editingTrade.rsi5mValue) : "",
-        rsi5mCrossTime: editingTrade.rsi5mCrossTime ?? "",
-        rsi5mCandlesToEntry: editingTrade.rsi5mCandlesToEntry !== null ? String(editingTrade.rsi5mCandlesToEntry) : "",
+          rsi15mCrossed: editingTrade.rsi15mCrossed,
+          rsi15mDirection: editingTrade.rsi15mDirection ?? "",
+          rsi15mValue: editingTrade.rsi15mValue !== null ? String(editingTrade.rsi15mValue) : "",
+          rsi15mCrossTime: editingTrade.rsi15mCrossTime ?? "",
+          rsi15mCandlesToEntry: editingTrade.rsi15mCandlesToEntry !== null ? String(editingTrade.rsi15mCandlesToEntry) : "",
+          rsi5mCrossed: editingTrade.rsi5mCrossed,
+          rsi5mDirection: editingTrade.rsi5mDirection ?? "",
+          rsi5mValue: editingTrade.rsi5mValue !== null ? String(editingTrade.rsi5mValue) : "",
+          rsi5mCrossTime: editingTrade.rsi5mCrossTime ?? "",
+          rsi5mCandlesToEntry: editingTrade.rsi5mCandlesToEntry !== null ? String(editingTrade.rsi5mCandlesToEntry) : "",
 
-        beforeScreenshot: editingTrade.screenshots.find((s) => s.type === "BEFORE")?.url ?? null,
-        afterScreenshot: editingTrade.screenshots.find((s) => s.type === "AFTER")?.url ?? null,
-      });
-    } else {
-      setForm(
-        emptyForm({
-          instrument: account?.defaultInstrument ?? "NQ",
-          session: account?.defaultSession ?? "New York",
-          riskPct: account?.defaultRiskPct ?? 1,
-        })
-      );
+          beforeScreenshot: editingTrade.screenshots.find((s) => s.type === "BEFORE")?.url ?? null,
+          afterScreenshot: editingTrade.screenshots.find((s) => s.type === "AFTER")?.url ?? null,
+        });
+      } else {
+        setForm(
+          emptyForm({
+            instrument: account?.defaultInstrument ?? "NQ",
+            session: account?.defaultSession ?? "New York",
+            riskPct: account?.defaultRiskPct ?? 1,
+          })
+        );
+      }
     }
-  }, [open, editingTrade, account]);
+  }
 
   const preview = useMemo(() => {
     const entry = num(form.entryPrice);

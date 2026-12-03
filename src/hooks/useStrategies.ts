@@ -7,17 +7,35 @@ export function useStrategies(accountId: string | null) {
   const [strategies, setStrategies] = useState<StrategyDTO[]>([]);
   const [loading, setLoading] = useState(true);
 
-  const refresh = useCallback(async () => {
-    if (!accountId) return;
+  // Render-phase adjustment (viz https://react.dev/learn/you-might-not-need-an-effect#adjusting-some-state-when-a-prop-changes):
+  // při změně accountId resetujeme loading synchronně během renderu, ne v efektu.
+  const [prevAccountId, setPrevAccountId] = useState(accountId);
+  if (accountId !== prevAccountId) {
+    setPrevAccountId(accountId);
     setLoading(true);
-    const res = await fetch(`/api/strategies?accountId=${accountId}`);
-    setStrategies(await res.json());
-    setLoading(false);
+  }
+
+  // Samotný fetch - žádné přímé setState na top-level (jen uvnitř .then/.finally),
+  // takže zavolání přímo z efektu nevadí. Vrací promise, aby na ni mohli čekat
+  // `createStrategy`/`deleteStrategy` přes `await refresh()` (stejné jako dřív).
+  const fetchStrategies = useCallback(() => {
+    if (!accountId) return Promise.resolve();
+    return fetch(`/api/strategies?accountId=${accountId}`)
+      .then((res) => res.json())
+      .then((data) => setStrategies(data))
+      .finally(() => setLoading(false));
   }, [accountId]);
 
+  // Veřejné `refresh` pro manuální znovunačtení - voláno mimo efekt
+  // (v callbacku `createStrategy`/`deleteStrategy`), takže synchronní setState tady nevadí.
+  const refresh = useCallback(() => {
+    setLoading(true);
+    return fetchStrategies();
+  }, [fetchStrategies]);
+
   useEffect(() => {
-    refresh();
-  }, [refresh]);
+    fetchStrategies();
+  }, [fetchStrategies]);
 
   const createStrategy = useCallback(
     async (name: string, description?: string) => {
@@ -46,10 +64,14 @@ export function useStrategies(accountId: string | null) {
 export function useInstruments(accountId: string | null) {
   const [instruments, setInstruments] = useState<string[]>([]);
 
-  const refresh = useCallback(async () => {
-    if (!accountId) return;
-    const res = await fetch(`/api/instruments?accountId=${accountId}`);
-    setInstruments(await res.json());
+  // setState je zabalený jen uvnitř .then (ne přímo na top-level), takže
+  // zavolání přímo z efektu nevadí. Vrací promise, aby na ni mohl čekat
+  // `addInstrument` přes `await refresh()` (stejné jako dřív).
+  const refresh = useCallback(() => {
+    if (!accountId) return Promise.resolve();
+    return fetch(`/api/instruments?accountId=${accountId}`)
+      .then((res) => res.json())
+      .then((data) => setInstruments(data));
   }, [accountId]);
 
   useEffect(() => {

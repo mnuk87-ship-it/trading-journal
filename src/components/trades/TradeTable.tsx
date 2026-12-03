@@ -10,6 +10,34 @@ import { deleteTrade } from "@/hooks/useTrades";
 
 type SortKey = "date" | "instrument" | "pnl" | "rr";
 
+/**
+ * Hoistnuto mimo `TradeTable`, aby se nevytvářela nová komponenta při každém
+ * renderu (viz "Cannot create components during render" - react-hooks lint).
+ * Sort stav/handler se předávají jako props místo zachytávání z closure.
+ */
+function Th({
+  label,
+  k,
+  sortKey,
+  sortDir,
+  onSort,
+}: {
+  label: string;
+  k?: SortKey;
+  sortKey: SortKey;
+  sortDir: 1 | -1;
+  onSort: (k: SortKey) => void;
+}) {
+  return (
+    <th
+      className={`text-left px-3 py-2 font-medium text-muted whitespace-nowrap ${k ? "cursor-pointer hover:text-foreground" : ""}`}
+      onClick={() => k && onSort(k)}
+    >
+      {label} {k && sortKey === k ? (sortDir === 1 ? "↑" : "↓") : ""}
+    </th>
+  );
+}
+
 export function TradeTable({ trades, currency, onChanged }: { trades: TradeDTO[]; currency: string; onChanged: () => void }) {
   const { openEdit } = useTradeModal();
   const [sortKey, setSortKey] = useState<SortKey>("date");
@@ -47,37 +75,28 @@ export function TradeTable({ trades, currency, onChanged }: { trades: TradeDTO[]
     onChanged();
   }
 
-  const Th = ({ label, k }: { label: string; k?: SortKey }) => (
-    <th
-      className={`text-left px-3 py-2 font-medium text-muted whitespace-nowrap ${k ? "cursor-pointer hover:text-foreground" : ""}`}
-      onClick={() => k && sortBy(k)}
-    >
-      {label} {k && sortKey === k ? (sortDir === 1 ? "↑" : "↓") : ""}
-    </th>
-  );
-
   return (
     <div>
       <div className="overflow-x-auto rounded-xl border border-card-border">
         <table className="w-full text-xs">
           <thead className="bg-surface-2 sticky top-0">
             <tr>
-              <Th label="Datum" k="date" />
-              <Th label="Instrument" k="instrument" />
-              <Th label="Směr" />
-              <Th label="Session" />
-              <Th label="Setup" />
-              <Th label="Entry" />
-              <Th label="SL" />
-              <Th label="TP" />
-              <Th label="Exit" />
-              <Th label="Risk %" />
-              <Th label="PnL" k="pnl" />
-              <Th label="RR" k="rr" />
-              <Th label="Výsledek" />
-              <Th label="Trvání" />
-              <Th label="Foto" />
-              <Th label="" />
+              <Th label="Datum" k="date" sortKey={sortKey} sortDir={sortDir} onSort={sortBy} />
+              <Th label="Instrument" k="instrument" sortKey={sortKey} sortDir={sortDir} onSort={sortBy} />
+              <Th label="Směr" sortKey={sortKey} sortDir={sortDir} onSort={sortBy} />
+              <Th label="Session" sortKey={sortKey} sortDir={sortDir} onSort={sortBy} />
+              <Th label="Setup" sortKey={sortKey} sortDir={sortDir} onSort={sortBy} />
+              <Th label="Entry" sortKey={sortKey} sortDir={sortDir} onSort={sortBy} />
+              <Th label="SL" sortKey={sortKey} sortDir={sortDir} onSort={sortBy} />
+              <Th label="TP" sortKey={sortKey} sortDir={sortDir} onSort={sortBy} />
+              <Th label="Exit" sortKey={sortKey} sortDir={sortDir} onSort={sortBy} />
+              <Th label="Risk %" sortKey={sortKey} sortDir={sortDir} onSort={sortBy} />
+              <Th label="PnL" k="pnl" sortKey={sortKey} sortDir={sortDir} onSort={sortBy} />
+              <Th label="RR" k="rr" sortKey={sortKey} sortDir={sortDir} onSort={sortBy} />
+              <Th label="Výsledek" sortKey={sortKey} sortDir={sortDir} onSort={sortBy} />
+              <Th label="Trvání" sortKey={sortKey} sortDir={sortDir} onSort={sortBy} />
+              <Th label="Foto" sortKey={sortKey} sortDir={sortDir} onSort={sortBy} />
+              <Th label="" sortKey={sortKey} sortDir={sortDir} onSort={sortBy} />
             </tr>
           </thead>
           <tbody>

@@ -40,27 +40,46 @@ export function useTrades(accountId: string | null, filters: TradeFilters = {}) 
 
   const key = JSON.stringify(filters);
 
-  const refresh = useCallback(async () => {
-    if (!accountId) return;
+  // Render-phase adjustment (viz https://react.dev/learn/you-might-not-need-an-effect#adjusting-some-state-when-a-prop-changes):
+  // při změně accountId/filters okamžitě (synchronně během renderu, ne v efektu) resetujeme
+  // loading/error, aby UI hned ukázalo "Načítám..." - bez setState voleného přímo v efektu.
+  const requestKey = `${accountId ?? ""}|${key}`;
+  const [prevRequestKey, setPrevRequestKey] = useState(requestKey);
+  if (requestKey !== prevRequestKey) {
+    setPrevRequestKey(requestKey);
     setLoading(true);
     setError(null);
-    try {
-      const qs = buildTradeQuery(accountId, filters);
-      const res = await fetch(`/api/trades?${qs}`);
-      if (!res.ok) throw new Error("Nepodařilo se načíst obchody");
-      const data = await res.json();
-      setTrades(data);
-    } catch (e) {
-      setError(e instanceof Error ? e.message : "Chyba");
-    } finally {
-      setLoading(false);
-    }
+  }
+
+  // Samotný fetch - žádné přímé setState volání na top-level (jen uvnitř
+  // .then/.catch/.finally), takže zavolání přímo z efektu (mount/změna klíče)
+  // nevadí. Reset loading/error pro tento případ zajišťuje render-phase úprava výše.
+  const fetchTrades = useCallback(() => {
+    if (!accountId) return;
+    const qs = buildTradeQuery(accountId, filters);
+    fetch(`/api/trades?${qs}`)
+      .then((res) => {
+        if (!res.ok) throw new Error("Nepodařilo se načíst obchody");
+        return res.json();
+      })
+      .then((data) => setTrades(data))
+      .catch((e) => setError(e instanceof Error ? e.message : "Chyba"))
+      .finally(() => setLoading(false));
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [accountId, key]);
 
+  // Veřejné `refresh` pro manuální znovunačtení (např. po úpravě obchodu) a pro
+  // event listener níže - voláno mimo efekt (v event handleru/callbacku), takže
+  // synchronní setState tady nevadí.
+  const refresh = useCallback(() => {
+    setLoading(true);
+    setError(null);
+    fetchTrades();
+  }, [fetchTrades]);
+
   useEffect(() => {
-    refresh();
-  }, [refresh]);
+    fetchTrades();
+  }, [fetchTrades]);
 
   useEffect(() => {
     window.addEventListener(TRADES_CHANGED_EVENT, refresh);

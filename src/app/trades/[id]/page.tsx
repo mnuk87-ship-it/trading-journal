@@ -25,22 +25,32 @@ export default function TradeDetailPage() {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
 
-  async function load() {
+  // Render-phase adjustment (viz https://react.dev/learn/you-might-not-need-an-effect#adjusting-some-state-when-a-prop-changes):
+  // při změně params.id okamžitě (synchronně během renderu, ne v efektu) resetujeme
+  // loading/error, aby UI hned ukázalo "Načítám..." - bez setState voleného přímo v efektu.
+  const [prevId, setPrevId] = useState(params.id);
+  if (params.id !== prevId) {
+    setPrevId(params.id);
     setLoading(true);
     setError(null);
-    try {
-      const res = await fetch(`/api/trades/${params.id}`);
-      if (!res.ok) throw new Error("Obchod nenalezen");
-      setTrade(await res.json());
-    } catch (e) {
-      setError(e instanceof Error ? e.message : "Chyba");
-    } finally {
-      setLoading(false);
-    }
+  }
+
+  // Samotný fetch - žádné přímé setState volání na top-level (jen uvnitř
+  // .then/.catch/.finally), takže zavolání přímo z efektu (mount/změna id)
+  // nevadí. Reset loading/error pro tento případ zajišťuje render-phase úprava výše.
+  function fetchTrade() {
+    fetch(`/api/trades/${params.id}`)
+      .then((res) => {
+        if (!res.ok) throw new Error("Obchod nenalezen");
+        return res.json();
+      })
+      .then((data) => setTrade(data))
+      .catch((e) => setError(e instanceof Error ? e.message : "Chyba"))
+      .finally(() => setLoading(false));
   }
 
   useEffect(() => {
-    load();
+    fetchTrade();
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [params.id]);
 

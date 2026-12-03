@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import { useAccount } from "@/contexts/AccountContext";
 import { Card } from "@/components/ui/Card";
 import { SESSIONS } from "@/types/trade";
@@ -36,20 +36,26 @@ export default function SettingsPage() {
     return n;
   }
 
-  useEffect(() => {
-    if (!account) return;
-    setForm({
-      name: account.name,
-      currency: account.currency,
-      startingBalance: String(account.startingBalance),
-      defaultRiskPct: String(account.defaultRiskPct),
-      defaultInstrument: account.defaultInstrument,
-      defaultSession: account.defaultSession,
-      commissionPerSide: String(account.commissionPerSide),
-      timezone: account.timezone,
-      breakevenThreshold: String(account.breakevenThreshold),
-    });
-  }, [account]);
+  // Render-phase adjustment (viz https://react.dev/learn/you-might-not-need-an-effect#adjusting-some-state-when-a-prop-changes):
+  // při změně `account` (nový fetch/refresh) synchronně během renderu přepíšeme
+  // formulář - bez setState voleného přímo v efektu.
+  const [prevAccount, setPrevAccount] = useState(account);
+  if (account !== prevAccount) {
+    setPrevAccount(account);
+    if (account) {
+      setForm({
+        name: account.name,
+        currency: account.currency,
+        startingBalance: String(account.startingBalance),
+        defaultRiskPct: String(account.defaultRiskPct),
+        defaultInstrument: account.defaultInstrument,
+        defaultSession: account.defaultSession,
+        commissionPerSide: String(account.commissionPerSide),
+        timezone: account.timezone,
+        breakevenThreshold: String(account.breakevenThreshold),
+      });
+    }
+  }
 
   function set<K extends keyof typeof form>(key: K, value: string) {
     setForm((f) => ({ ...f, [key]: value }));
