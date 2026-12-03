@@ -18,12 +18,12 @@ export function ConfluenceStatsTable({
         <thead className="bg-surface-2">
           <tr>
             <th className="text-left px-3 py-2 font-medium text-muted whitespace-nowrap">{keyLabel}</th>
-            <th className="text-right px-3 py-2 font-medium text-muted whitespace-nowrap">Trades</th>
-            <th className="text-right px-3 py-2 font-medium text-muted whitespace-nowrap">Win Rate</th>
-            <th className="text-right px-3 py-2 font-medium text-muted whitespace-nowrap">Average R</th>
-            <th className="text-right px-3 py-2 font-medium text-muted whitespace-nowrap">Total R</th>
-            <th className="text-right px-3 py-2 font-medium text-muted whitespace-nowrap">Expectancy</th>
-            <th className="text-right px-3 py-2 font-medium text-muted whitespace-nowrap">Profit Factor</th>
+            <th className="text-right px-3 py-2 font-medium text-muted whitespace-nowrap">Obchody</th>
+            <th className="text-right px-3 py-2 font-medium text-muted whitespace-nowrap">Úspěšnost</th>
+            <th className="text-right px-3 py-2 font-medium text-muted whitespace-nowrap">Prům. R</th>
+            <th className="text-right px-3 py-2 font-medium text-muted whitespace-nowrap">Celkem R</th>
+            <th className="text-right px-3 py-2 font-medium text-muted whitespace-nowrap">Očekávaná hodnota</th>
+            <th className="text-right px-3 py-2 font-medium text-muted whitespace-nowrap">Profit faktor</th>
             <th className="text-right px-3 py-2 font-medium text-muted whitespace-nowrap">PnL</th>
           </tr>
         </thead>

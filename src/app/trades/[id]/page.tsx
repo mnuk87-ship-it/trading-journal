@@ -94,10 +94,10 @@ export default function TradeDetailPage() {
       </div>
 
       <KpiGrid>
-        <KpiCard label="Net PnL" value={formatPlainCurrency(trade.netPnl, currency)} variant={trade.netPnl && trade.netPnl > 0 ? "green" : trade.netPnl && trade.netPnl < 0 ? "red" : "default"} />
-        <KpiCard label="Realized RR" value={formatRR(trade.realizedRR)} />
-        <KpiCard label="Potential RR" value={formatRR(trade.potentialRR)} />
-        <KpiCard label="Ideal RR" value={formatRR(trade.idealRR)} />
+        <KpiCard label="Čistý PnL" value={formatPlainCurrency(trade.netPnl, currency)} variant={trade.netPnl && trade.netPnl > 0 ? "green" : trade.netPnl && trade.netPnl < 0 ? "red" : "default"} />
+        <KpiCard label="Dosažené R" value={formatRR(trade.realizedRR)} />
+        <KpiCard label="Potenciální R" value={formatRR(trade.potentialRR)} />
+        <KpiCard label="Ideální R" value={formatRR(trade.idealRR)} />
         <KpiCard label="Risk %" value={trade.riskPercent ? `${trade.riskPercent.toFixed(2)}%` : "—"} />
         <KpiCard label="Trvání" value={formatDuration(trade.durationMinutes)} />
       </KpiGrid>
@@ -105,16 +105,16 @@ export default function TradeDetailPage() {
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
         <Card title="Parametry obchodu">
           <dl className="grid grid-cols-2 gap-y-2 text-sm">
-            <Field label="Entry" value={trade.entryPrice} />
+            <Field label="Vstup" value={trade.entryPrice} />
             <Field label="Stop Loss" value={trade.stopLoss} />
             <Field label="Take Profit" value={trade.takeProfit} />
-            <Field label="Exit" value={trade.exitPrice} />
-            <Field label="Position Size (skutečná)" value={trade.positionSize} />
-            <Field label="Point value" value={`${contractSpec.pointValue}$ / bod`} raw />
-            <Field label="Fees" value={trade.fees} />
+            <Field label="Výstup" value={trade.exitPrice} />
+            <Field label="Velikost pozice (skutečná)" value={trade.positionSize} />
+            <Field label="Hodnota bodu" value={`${contractSpec.pointValue}$ / bod`} raw />
+            <Field label="Poplatky" value={trade.fees} />
             <Field label="Risk $" value={trade.riskDollar !== null ? formatPlainCurrency(trade.riskDollar, currency) : "—"} raw />
             <Field label="Risk %" value={trade.riskPercent !== null ? `${trade.riskPercent.toFixed(3)}%` : "—"} raw />
-            <Field label="Potential Profit $" value={trade.potentialProfitDollar !== null ? formatPlainCurrency(trade.potentialProfitDollar, currency) : "—"} raw />
+            <Field label="Potenciální zisk $" value={trade.potentialProfitDollar !== null ? formatPlainCurrency(trade.potentialProfitDollar, currency) : "—"} raw />
             <Field label="MFE" value={trade.mfe} />
             <Field label="MAE" value={trade.mae} />
           </dl>
@@ -125,9 +125,9 @@ export default function TradeDetailPage() {
             <Field label="Strategie" value={trade.strategy?.name ?? "—"} raw />
             <Field label="A+ Setup" value={trade.isAPlus ? "Ano" : "Ne"} raw />
             <Field label="Trend" value={trade.trend ? dictionary.trend[trade.trend] : "—"} raw />
-            <Field label="Market type" value={trade.marketType ? dictionary.marketType[trade.marketType] : "—"} raw />
-            <Field label="Market condition" value={trade.marketCondition ?? "—"} raw full />
-            <Field label="Entry reason" value={trade.entryReason ?? "—"} raw full />
+            <Field label="Typ trhu" value={trade.marketType ? dictionary.marketType[trade.marketType] : "—"} raw />
+            <Field label="Stav trhu" value={trade.marketCondition ?? "—"} raw full />
+            <Field label="Důvod vstupu" value={trade.entryReason ?? "—"} raw full />
           </dl>
           {trade.tags.length > 0 && (
             <div className="flex flex-wrap gap-1.5 mt-3">
@@ -166,7 +166,7 @@ export default function TradeDetailPage() {
                     <Field label="Zóna" value={rsiZoneLabel(trade.rsi15mZone)} raw />
                     <Field label="Čas crossu" value={trade.rsi15mCrossTime ?? "—"} raw />
                     <Field
-                      label="Cross → Entry"
+                      label="Cross → vstup"
                       value={trade.rsi15mCandlesToEntry !== null ? `${trade.rsi15mCandlesToEntry} svíček` : "—"}
                       raw
                     />
@@ -186,7 +186,7 @@ export default function TradeDetailPage() {
                     <Field label="Zóna" value={rsiZoneLabel(trade.rsi5mZone)} raw />
                     <Field label="Čas crossu" value={trade.rsi5mCrossTime ?? "—"} raw />
                     <Field
-                      label="Cross → Entry"
+                      label="Cross → vstup"
                       value={trade.rsi5mCandlesToEntry !== null ? `${trade.rsi5mCandlesToEntry} svíček` : "—"}
                       raw
                     />
@@ -199,19 +199,19 @@ export default function TradeDetailPage() {
           </Card>
         )}
 
-        <Card title="Trade management">
+        <Card title="Řízení obchodu">
           <dl className="grid grid-cols-2 gap-y-2 text-sm">
             <Field label="Posunul SL?" value={trade.movedSL ? "Ano" : "Ne"} raw />
-            <Field label="Partial profit?" value={trade.tookPartial ? "Ano" : "Ne"} raw />
+            <Field label="Částečný výběr zisku?" value={trade.tookPartial ? "Ano" : "Ne"} raw />
             {trade.tookPartial && (
               <>
-                <Field label="Partial %" value={trade.partialPercent} />
+                <Field label="Vybraná část %" value={trade.partialPercent} />
                 <Field label="Počet partials" value={trade.numPartials} />
-                <Field label="Avg exit price" value={trade.avgExitPrice} />
+                <Field label="Prům. výstupní cena" value={trade.avgExitPrice} />
               </>
             )}
             <Field label="Dle plánu?" value={trade.followedPlan ? "Ano" : "Ne"} raw />
-            <Field label="Revenge trade?" value={trade.revengeTrade ? "Ano" : "Ne"} raw />
+            <Field label="Revenge obchod?" value={trade.revengeTrade ? "Ano" : "Ne"} raw />
             <Field label="Overtrading?" value={trade.overtraded ? "Ano" : "Ne"} raw />
             <Field label="Dle setupu?" value={trade.accordingToSetup ? "Ano" : "Ne"} raw />
           </dl>
@@ -240,7 +240,7 @@ export default function TradeDetailPage() {
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
             {before && (
               <div>
-                <div className="text-xs text-muted mb-1.5">Before Trade</div>
+                <div className="text-xs text-muted mb-1.5">Před obchodem</div>
                 <div className="relative w-full h-64 bg-surface-2 rounded-lg overflow-hidden">
                   <Image src={before.url} alt="Before" fill className="object-contain" unoptimized />
                 </div>
@@ -248,7 +248,7 @@ export default function TradeDetailPage() {
             )}
             {after && (
               <div>
-                <div className="text-xs text-muted mb-1.5">After Trade</div>
+                <div className="text-xs text-muted mb-1.5">Po obchodu</div>
                 <div className="relative w-full h-64 bg-surface-2 rounded-lg overflow-hidden">
                   <Image src={after.url} alt="After" fill className="object-contain" unoptimized />
                 </div>

@@ -82,11 +82,11 @@ export default function StrategiesPage() {
                 <tr>
                   <th className="text-left px-3 py-2 font-medium text-muted">Setup</th>
                   <th className="text-left px-3 py-2 font-medium text-muted">Popis</th>
-                  <th className="text-right px-3 py-2 font-medium text-muted">Trades</th>
-                  <th className="text-right px-3 py-2 font-medium text-muted">Win Rate</th>
+                  <th className="text-right px-3 py-2 font-medium text-muted">Obchody</th>
+                  <th className="text-right px-3 py-2 font-medium text-muted">Úspěšnost</th>
                   <th className="text-right px-3 py-2 font-medium text-muted">PnL</th>
-                  <th className="text-right px-3 py-2 font-medium text-muted">Avg RR</th>
-                  <th className="text-right px-3 py-2 font-medium text-muted">Profit Factor</th>
+                  <th className="text-right px-3 py-2 font-medium text-muted">Prům. R</th>
+                  <th className="text-right px-3 py-2 font-medium text-muted">Profit faktor</th>
                   <th className="px-3 py-2"></th>
                 </tr>
               </thead>

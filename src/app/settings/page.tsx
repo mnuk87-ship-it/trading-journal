@@ -4,6 +4,7 @@ import { useState } from "react";
 import { useAccount } from "@/contexts/AccountContext";
 import { Card } from "@/components/ui/Card";
 import { SESSIONS } from "@/types/trade";
+import { displayKey } from "@/lib/format";
 
 export default function SettingsPage() {
   const { account, accountId, accounts, setAccountId, refreshAccounts } = useAccount();
@@ -27,7 +28,7 @@ export default function SettingsPage() {
 
   // Validuje číselné pole: prázdný string nebo nečíselná hodnota je chyba,
   // aby se zabránilo tichému dopadu Number("") === 0 (např. vymazání pole
-  // "Počáteční balance" by jinak nechtěně uložilo balance = 0).
+  // "Počáteční zůstatek" by jinak nechtěně uložilo zůstatek = 0).
   function parseRequiredNumber(value: string, label: string): number {
     const trimmed = value.trim();
     if (trimmed === "") throw new Error(`${label}: pole nesmí být prázdné`);
@@ -72,13 +73,13 @@ export default function SettingsPage() {
       payload = {
         name: form.name.trim(),
         currency: form.currency,
-        startingBalance: parseRequiredNumber(form.startingBalance, "Počáteční balance"),
+        startingBalance: parseRequiredNumber(form.startingBalance, "Počáteční zůstatek"),
         defaultRiskPct: parseRequiredNumber(form.defaultRiskPct, "Výchozí risk %"),
         defaultInstrument: form.defaultInstrument.toUpperCase(),
         defaultSession: form.defaultSession,
         commissionPerSide: parseRequiredNumber(form.commissionPerSide, "Komise / strana"),
         timezone: form.timezone,
-        breakevenThreshold: parseRequiredNumber(form.breakevenThreshold, "Breakeven threshold"),
+        breakevenThreshold: parseRequiredNumber(form.breakevenThreshold, "Práh pro BE"),
       };
     } catch (e) {
       setFormError(e instanceof Error ? e.message : "Neplatná hodnota ve formuláři");
@@ -110,7 +111,7 @@ export default function SettingsPage() {
     setFormError(null);
     let startingBalance: number;
     try {
-      startingBalance = parseRequiredNumber(newAccount.startingBalance, "Počáteční balance");
+      startingBalance = parseRequiredNumber(newAccount.startingBalance, "Počáteční zůstatek");
     } catch (e) {
       setFormError(e instanceof Error ? e.message : "Neplatná hodnota ve formuláři");
       return;
@@ -188,7 +189,7 @@ export default function SettingsPage() {
             <input value={newAccount.currency} onChange={(e) => setNewAccount((n) => ({ ...n, currency: e.target.value.toUpperCase() }))} className="w-full" />
           </div>
           <div className="w-36">
-            <label>Počáteční balance</label>
+            <label>Počáteční zůstatek</label>
             <input
               type="number"
               value={newAccount.startingBalance}
@@ -218,7 +219,7 @@ export default function SettingsPage() {
               <input value={form.currency} onChange={(e) => set("currency", e.target.value.toUpperCase())} />
             </div>
             <div>
-              <label>Počáteční balance</label>
+              <label>Počáteční zůstatek</label>
               <input type="number" step="any" value={form.startingBalance} onChange={(e) => set("startingBalance", e.target.value)} />
             </div>
             <div>
@@ -234,7 +235,7 @@ export default function SettingsPage() {
               <select value={form.defaultSession} onChange={(e) => set("defaultSession", e.target.value)}>
                 {SESSIONS.map((s) => (
                   <option key={s} value={s}>
-                    {s}
+                    {displayKey(s)}
                   </option>
                 ))}
               </select>
@@ -244,11 +245,11 @@ export default function SettingsPage() {
               <input type="number" step="any" value={form.commissionPerSide} onChange={(e) => set("commissionPerSide", e.target.value)} />
             </div>
             <div>
-              <label>Timezone</label>
+              <label>Časové pásmo</label>
               <input value={form.timezone} onChange={(e) => set("timezone", e.target.value)} />
             </div>
             <div>
-              <label>Breakeven threshold (R)</label>
+              <label>Práh pro BE (R)</label>
               <input type="number" step="any" value={form.breakevenThreshold} onChange={(e) => set("breakevenThreshold", e.target.value)} />
             </div>
           </div>

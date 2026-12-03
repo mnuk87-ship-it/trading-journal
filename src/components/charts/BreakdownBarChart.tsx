@@ -1,7 +1,7 @@
 "use client";
 
 import { ResponsiveContainer, BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip, Cell } from "recharts";
-import { formatPlainCurrency } from "@/lib/format";
+import { formatPlainCurrency, displayKey } from "@/lib/format";
 import { CHART } from "@/lib/chart-theme";
 
 export function BreakdownBarChart<T extends { key: string }>({
@@ -20,7 +20,7 @@ export function BreakdownBarChart<T extends { key: string }>({
     <ResponsiveContainer width="100%" height={height}>
       <BarChart data={data as Record<string, unknown>[]} margin={{ top: 5, right: 10, left: 0, bottom: 0 }}>
         <CartesianGrid strokeDasharray="3 3" stroke={CHART.grid} vertical={false} />
-        <XAxis dataKey="key" stroke={CHART.axis} fontSize={11} tickLine={false} />
+        <XAxis dataKey="key" tickFormatter={(k) => displayKey(String(k))} stroke={CHART.axis} fontSize={11} tickLine={false} />
         <YAxis stroke={CHART.axis} fontSize={11} tickLine={false} axisLine={false} width={60} />
         <Tooltip
           contentStyle={CHART.tooltip}

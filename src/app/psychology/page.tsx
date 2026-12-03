@@ -92,7 +92,7 @@ export default function PsychologyPage() {
             variant={analytics.aPlus.aplus.pnl >= 0 ? "green" : "red"}
           />
           <KpiCard
-            label="Non A+ PnL"
+            label="PnL bez A+"
             value={formatPlainCurrency(analytics.aPlus.nonAplus.pnl, currency)}
             sub={`${analytics.aPlus.nonAplus.trades} obchodů`}
             variant={analytics.aPlus.nonAplus.pnl >= 0 ? "green" : "red"}

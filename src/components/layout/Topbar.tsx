@@ -26,7 +26,7 @@ export function Topbar({ onMenuClick }: { onMenuClick: () => void }) {
         </select>
         {account && (
           <span className="hidden sm:inline text-xs text-muted">
-            Balance:{" "}
+            Zůstatek:{" "}
             <span className="text-foreground font-medium">
               {account.startingBalance.toLocaleString("cs-CZ")} {account.currency}
             </span>

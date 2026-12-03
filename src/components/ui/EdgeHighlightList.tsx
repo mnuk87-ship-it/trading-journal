@@ -1,5 +1,5 @@
 import clsx from "clsx";
-import { formatPercent, formatPlainCurrency, formatRR } from "@/lib/format";
+import { formatPercent, formatPlainCurrency, formatRR, displayKey } from "@/lib/format";
 import type { EdgeSegment } from "@/lib/edge-finder";
 
 /**
@@ -44,7 +44,7 @@ export function EdgeHighlightList({
             </span>
             <div className="min-w-0">
               <div className="text-[11px] text-muted truncate">{s.dimension}</div>
-              <div className="text-sm font-semibold truncate">{s.key}</div>
+              <div className="text-sm font-semibold truncate">{displayKey(s.key)}</div>
             </div>
           </div>
           <div className="text-right shrink-0">

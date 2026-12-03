@@ -20,19 +20,19 @@ type TargetKey =
   | "fees";
 
 const TARGET_FIELDS: { key: TargetKey; label: string; required?: boolean }[] = [
-  { key: "date", label: "Date", required: true },
-  { key: "time", label: "Time" },
+  { key: "date", label: "Datum", required: true },
+  { key: "time", label: "Čas" },
   { key: "instrument", label: "Instrument", required: true },
-  { key: "direction", label: "Direction", required: true },
-  { key: "entryPrice", label: "Entry", required: true },
+  { key: "direction", label: "Směr", required: true },
+  { key: "entryPrice", label: "Vstup", required: true },
   { key: "stopLoss", label: "Stop Loss" },
   { key: "takeProfit", label: "Take Profit" },
-  { key: "exitPrice", label: "Exit" },
-  { key: "positionSize", label: "Position Size" },
+  { key: "exitPrice", label: "Výstup" },
+  { key: "positionSize", label: "Velikost pozice" },
   { key: "session", label: "Session" },
   { key: "timeframe", label: "Timeframe" },
   { key: "setup", label: "Setup" },
-  { key: "fees", label: "Fees" },
+  { key: "fees", label: "Poplatky" },
 ];
 
 export function ImportCsvModal({ onClose, onImported }: { onClose: () => void; onImported: () => void }) {

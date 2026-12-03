@@ -13,7 +13,7 @@ function optionalFiniteNumber(label: string) {
 export const accountUpdateSchema = z.object({
   name: z.string().trim().min(1, "Název účtu je povinný").optional(),
   currency: z.string().trim().min(1, "Měna je povinná").optional(),
-  startingBalance: optionalFiniteNumber("Počáteční balance"),
+  startingBalance: optionalFiniteNumber("Počáteční zůstatek"),
   defaultRiskPct: optionalFiniteNumber("Výchozí risk %"),
   defaultInstrument: z.string().trim().min(1, "Výchozí instrument je povinný").optional(),
   defaultSession: z.enum(["Asia", "London", "New York", "Other"]).optional(),
@@ -25,7 +25,7 @@ export const accountUpdateSchema = z.object({
 export const accountCreateSchema = z.object({
   name: z.string().trim().min(1, "Název účtu je povinný").optional().default("Nový účet"),
   currency: z.string().trim().min(1, "Měna je povinná").optional().default("USD"),
-  startingBalance: optionalFiniteNumber("Počáteční balance"),
+  startingBalance: optionalFiniteNumber("Počáteční zůstatek"),
   defaultRiskPct: optionalFiniteNumber("Výchozí risk %"),
   defaultInstrument: z.string().trim().min(1).optional().default("NQ"),
   defaultSession: z.enum(["Asia", "London", "New York", "Other"]).optional().default("New York"),
@@ -48,7 +48,7 @@ export const tradeSchema = z.object({
   takeProfit: z.number().finite().nullable().optional(),
   exitPrice: z.number().finite().nullable().optional(),
   exitTime: z.string().nullable().optional(),
-  positionSize: z.number().positive("Position Size musí být kladné číslo"),
+  positionSize: z.number().positive("Velikost pozice musí být kladné číslo"),
   fees: z.number().finite().optional().default(0),
   mfe: z.number().finite().nullable().optional(),
   mae: z.number().finite().nullable().optional(),

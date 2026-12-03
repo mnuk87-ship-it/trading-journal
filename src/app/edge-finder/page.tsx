@@ -71,7 +71,7 @@ export default function EdgeFinderPage() {
       <div>
         <h1 className="text-xl font-bold">Edge Finder</h1>
         <p className="text-sm text-muted">
-          Automatická detekce, kde máš skutečný trading edge a kde naopak proděláváš - podle Expectancy napříč RSI,
+          Automatická detekce, kde máš skutečný trading edge a kde naopak proděláváš - podle očekávané hodnoty napříč RSI,
           konfluencemi, session a jejich kombinacemi.
         </p>
       </div>

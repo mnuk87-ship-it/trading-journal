@@ -2,7 +2,7 @@
 // (src/lib/i18n/en.ts) a přepínání přes `locale` uložené u uživatele.
 const cs = {
   nav: {
-    dashboard: "Dashboard",
+    dashboard: "Přehled",
     trades: "Obchody",
     calendar: "Kalendář",
     analytics: "Analytika",

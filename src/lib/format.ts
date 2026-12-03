@@ -1,3 +1,4 @@
+import { dictionary } from "@/lib/i18n";
 export function formatCurrency(value: number | null | undefined, currency = "USD"): string {
   if (value === null || value === undefined || Number.isNaN(value)) return "—";
   const sign = value > 0 ? "+" : "";
@@ -44,4 +45,12 @@ export function pnlColor(value: number | null | undefined): string {
   if (value > 0) return "text-green";
   if (value < 0) return "text-red";
   return "text-muted";
+}
+
+/** Zobrazovaný (český) název session. Hodnoty v databázi zůstávají anglické
+ * ("Asia", "London", "New York", "Other"); jiný text vrátí beze změny, takže
+ * se dá bezpečně použít i na klíče skupin, které session nejsou. */
+const SESSION_LABELS: Record<string, string> = dictionary.session;
+export function displayKey(key: string): string {
+  return SESSION_LABELS[key] ?? key;
 }

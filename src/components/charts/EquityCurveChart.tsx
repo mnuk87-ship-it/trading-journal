@@ -29,7 +29,7 @@ export function EquityCurveChart({ data, currency = "USD" }: { data: EquityPoint
         <div className="flex gap-1 bg-surface-2 rounded-lg p-1">
           {(
             [
-              ["balance", "Balance"],
+              ["balance", "Zůstatek"],
               ["pnl", "PnL"],
               ["pnlPercent", "PnL %"],
             ] as [Mode, string][]
@@ -79,7 +79,7 @@ export function EquityCurveChart({ data, currency = "USD" }: { data: EquityPoint
               const num = Number(value);
               if (name === key) {
                 if (mode === "pnlPercent") return [value === null || value === undefined ? "—" : `${num.toFixed(2)}%`, "PnL %"];
-                return [formatPlainCurrency(num, currency), mode === "balance" ? "Balance" : "PnL"];
+                return [formatPlainCurrency(num, currency), mode === "balance" ? "Zůstatek" : "PnL"];
               }
               return [String(value), String(name)];
             }}

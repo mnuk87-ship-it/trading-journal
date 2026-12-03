@@ -1,5 +1,5 @@
 import clsx from "clsx";
-import { formatPercent, formatPlainCurrency, formatRR, pnlColor } from "@/lib/format";
+import { formatPercent, formatPlainCurrency, formatRR, pnlColor, displayKey } from "@/lib/format";
 import type { EdgeSegment } from "@/lib/edge-finder";
 
 /**
@@ -27,12 +27,12 @@ export function EdgeSegmentTable({
         <thead className="bg-surface-2">
           <tr>
             <th className="text-left px-3 py-2 font-medium text-muted whitespace-nowrap">{keyLabel}</th>
-            <th className="text-right px-3 py-2 font-medium text-muted whitespace-nowrap">Trades</th>
-            <th className="text-right px-3 py-2 font-medium text-muted whitespace-nowrap">Win Rate</th>
-            <th className="text-right px-3 py-2 font-medium text-muted whitespace-nowrap">Avg RR</th>
-            <th className="text-right px-3 py-2 font-medium text-muted whitespace-nowrap">Expectancy</th>
+            <th className="text-right px-3 py-2 font-medium text-muted whitespace-nowrap">Obchody</th>
+            <th className="text-right px-3 py-2 font-medium text-muted whitespace-nowrap">Úspěšnost</th>
+            <th className="text-right px-3 py-2 font-medium text-muted whitespace-nowrap">Prům. R</th>
+            <th className="text-right px-3 py-2 font-medium text-muted whitespace-nowrap">Očekávaná hodnota</th>
             <th className="text-right px-3 py-2 font-medium text-muted whitespace-nowrap">PnL</th>
-            <th className="text-right px-3 py-2 font-medium text-muted whitespace-nowrap">Profit Factor</th>
+            <th className="text-right px-3 py-2 font-medium text-muted whitespace-nowrap">Profit faktor</th>
             <th className="text-right px-3 py-2 font-medium text-muted whitespace-nowrap">Stav</th>
           </tr>
         </thead>
@@ -42,7 +42,7 @@ export function EdgeSegmentTable({
               key={r.key}
               className={clsx("border-t border-card-border hover:bg-surface-2/50", r.insufficientData && "opacity-50")}
             >
-              <td className="px-3 py-2 font-medium whitespace-nowrap">{r.key}</td>
+              <td className="px-3 py-2 font-medium whitespace-nowrap">{displayKey(r.key)}</td>
               <td className="px-3 py-2 text-right whitespace-nowrap">
                 {r.trades}{" "}
                 <span className="text-muted-2">

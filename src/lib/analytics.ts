@@ -537,7 +537,7 @@ export function getPsychologyStats(trades: TradeDTO[]) {
 export function getAPlusStats(trades: TradeDTO[]) {
   const c = closed(trades);
   const aplus = buildGroupStats("A+", c.filter((t) => t.isAPlus));
-  const nonAplus = buildGroupStats("Non A+", c.filter((t) => !t.isAPlus));
+  const nonAplus = buildGroupStats("Bez A+", c.filter((t) => !t.isAPlus));
   return { aplus, nonAplus };
 }
 

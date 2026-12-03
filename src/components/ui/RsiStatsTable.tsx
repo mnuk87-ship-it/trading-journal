@@ -9,7 +9,7 @@ export interface RsiStatsRow extends RsiTimeframeStats {
 /**
  * Tabulka pro RSI Cross statistiky (zóny, kombinace 15M/15M+5M/5M).
  * Řádky s menším vzorkem než minSampleSize se neschovávají, ale zvýrazní se
- * jako "Insufficient data" - uživatel vidí, že závěr z nich není spolehlivý.
+ * jako "Málo dat" - uživatel vidí, že závěr z nich není spolehlivý.
  */
 export function RsiStatsTable({
   rows,
@@ -28,12 +28,12 @@ export function RsiStatsTable({
         <thead className="bg-surface-2">
           <tr>
             <th className="text-left px-3 py-2 font-medium text-muted whitespace-nowrap">{keyLabel}</th>
-            <th className="text-right px-3 py-2 font-medium text-muted whitespace-nowrap">Trades</th>
-            <th className="text-right px-3 py-2 font-medium text-muted whitespace-nowrap">Win Rate</th>
-            <th className="text-right px-3 py-2 font-medium text-muted whitespace-nowrap">Avg RR</th>
-            <th className="text-right px-3 py-2 font-medium text-muted whitespace-nowrap">Total R</th>
-            <th className="text-right px-3 py-2 font-medium text-muted whitespace-nowrap">Expectancy</th>
-            <th className="text-right px-3 py-2 font-medium text-muted whitespace-nowrap">Profit Factor</th>
+            <th className="text-right px-3 py-2 font-medium text-muted whitespace-nowrap">Obchody</th>
+            <th className="text-right px-3 py-2 font-medium text-muted whitespace-nowrap">Úspěšnost</th>
+            <th className="text-right px-3 py-2 font-medium text-muted whitespace-nowrap">Prům. R</th>
+            <th className="text-right px-3 py-2 font-medium text-muted whitespace-nowrap">Celkem R</th>
+            <th className="text-right px-3 py-2 font-medium text-muted whitespace-nowrap">Očekávaná hodnota</th>
+            <th className="text-right px-3 py-2 font-medium text-muted whitespace-nowrap">Profit faktor</th>
             <th className="text-right px-3 py-2 font-medium text-muted whitespace-nowrap">PnL</th>
           </tr>
         </thead>
@@ -49,7 +49,7 @@ export function RsiStatsTable({
               </td>
               <td className="px-3 py-2 text-right">
                 {r.insufficientData ? (
-                  <span className="text-muted-2 italic">Insufficient data</span>
+                  <span className="text-muted-2 italic">Málo dat</span>
                 ) : (
                   formatPercent(r.winRate)
                 )}

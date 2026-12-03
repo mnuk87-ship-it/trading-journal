@@ -50,7 +50,7 @@ export function ScreenshotUpload({
       if (!data.url) throw new Error("Server nevrátil platnou odpověď");
       onChange(data.url);
     } catch (e) {
-      setError(e instanceof Error ? e.message : "Chyba uploadu");
+      setError(e instanceof Error ? e.message : "Nahrání se nezdařilo");
     } finally {
       setUploading(false);
     }

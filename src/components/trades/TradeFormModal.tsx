@@ -516,7 +516,7 @@ export function TradeFormModal() {
               </div>
 
               <div>
-                <label>Entry</label>
+                <label>Vstup</label>
                 <input type="number" step="any" value={form.entryPrice} onChange={(e) => set("entryPrice", e.target.value)} />
                 {errors.entryPrice && <span className="text-xs text-red">{errors.entryPrice[0]}</span>}
               </div>
@@ -530,7 +530,7 @@ export function TradeFormModal() {
                 <input type="number" step="any" value={form.takeProfit} onChange={(e) => set("takeProfit", e.target.value)} />
               </div>
               <div>
-                <label>Exit</label>
+                <label>Výstup</label>
                 <input type="number" step="any" value={form.exitPrice} onChange={(e) => set("exitPrice", e.target.value)} />
               </div>
               <div>
@@ -543,7 +543,7 @@ export function TradeFormModal() {
                 />
               </div>
               <div>
-                <label>Position Size (skutečná)</label>
+                <label>Velikost pozice (skutečná)</label>
                 <input type="number" step="any" value={form.positionSize} onChange={(e) => set("positionSize", e.target.value)} />
                 {errors.positionSize && <span className="text-xs text-red">{errors.positionSize[0]}</span>}
               </div>
@@ -562,7 +562,7 @@ export function TradeFormModal() {
                     </div>
                     <button
                       type="button"
-                      title="Zkopírovat doporučenou hodnotu do Position Size"
+                      title="Zkopírovat doporučenou hodnotu do velikosti pozice"
                       onClick={() => set("positionSize", String(recommended.maxContracts))}
                       className="shrink-0 text-xs px-2 py-1 rounded-md bg-accent-soft text-accent font-medium"
                     >
@@ -620,21 +620,21 @@ export function TradeFormModal() {
                     </div>
                   </div>
                   <div>
-                    <div className="text-muted">Point value</div>
+                    <div className="text-muted">Hodnota bodu</div>
                     <div className="font-semibold">{contractSpec.pointValue}$</div>
                   </div>
                   <div>
-                    <div className="text-muted">Potential RR</div>
+                    <div className="text-muted">Potenciální R</div>
                     <div className="font-semibold">{preview.potentialRR?.toFixed(2) ?? "—"}</div>
                   </div>
                   <div>
-                    <div className="text-muted">Net PnL</div>
+                    <div className="text-muted">Čistý PnL</div>
                     <div className={`font-semibold ${preview.netPnl && preview.netPnl > 0 ? "text-green" : preview.netPnl && preview.netPnl < 0 ? "text-red" : ""}`}>
                       {preview.netPnl !== null ? preview.netPnl.toFixed(2) : "—"}
                     </div>
                   </div>
                   <div>
-                    <div className="text-muted">Realized RR</div>
+                    <div className="text-muted">Dosažené R</div>
                     <div className="font-semibold">{preview.realizedRR?.toFixed(2) ?? "—"}</div>
                   </div>
                   <div>
@@ -677,7 +677,7 @@ export function TradeFormModal() {
                 <input type="time" value={form.exitTime} onChange={(e) => set("exitTime", e.target.value)} />
               </div>
               <div>
-                <label>Fees / Commission</label>
+                <label>Poplatky / komise</label>
                 <input type="number" step="any" value={form.fees} onChange={(e) => set("fees", e.target.value)} />
               </div>
               <div>
@@ -694,11 +694,11 @@ export function TradeFormModal() {
           {advanced && tab === "setup" && (
             <div className="grid grid-cols-2 gap-3">
               <div className="col-span-2">
-                <label>Entry reason</label>
+                <label>Důvod vstupu</label>
                 <textarea rows={2} value={form.entryReason} onChange={(e) => set("entryReason", e.target.value)} className="w-full" />
               </div>
               <div className="col-span-2">
-                <label>Market condition</label>
+                <label>Stav trhu</label>
                 <input value={form.marketCondition} onChange={(e) => set("marketCondition", e.target.value)} className="w-full" />
               </div>
               <div>
@@ -713,7 +713,7 @@ export function TradeFormModal() {
                 </select>
               </div>
               <div>
-                <label>Market type</label>
+                <label>Typ trhu</label>
                 <select value={form.marketType} onChange={(e) => set("marketType", e.target.value)}>
                   <option value="">—</option>
                   {MARKET_TYPES.map((t) => (
@@ -753,7 +753,7 @@ export function TradeFormModal() {
                   })}
                 </div>
                 <div className="text-xs text-muted-2 mt-1">
-                  Čistě analytický atribut - neovlivňuje risk, Position Size, PnL ani R:R.
+                  Čistě analytický atribut - neovlivňuje risk, velikost pozice, PnL ani R:R.
                 </div>
               </div>
 
@@ -878,7 +878,7 @@ export function TradeFormModal() {
                 ["movedSL", "Posunul jsem SL?"],
                 ["tookPartial", "Vzal jsem partial profit?"],
                 ["followedPlan", "Dodržel jsem plán?"],
-                ["revengeTrade", "Revenge trade?"],
+                ["revengeTrade", "Revenge obchod?"],
                 ["overtraded", "Overtrading?"],
                 ["accordingToSetup", "Dle setupu?"],
               ].map(([key, label]) => (
@@ -894,7 +894,7 @@ export function TradeFormModal() {
               {form.tookPartial && (
                 <>
                   <div>
-                    <label>Partial %</label>
+                    <label>Vybraná část %</label>
                     <input type="number" value={form.partialPercent} onChange={(e) => set("partialPercent", e.target.value)} />
                   </div>
                   <div>
@@ -902,7 +902,7 @@ export function TradeFormModal() {
                     <input type="number" value={form.numPartials} onChange={(e) => set("numPartials", e.target.value)} />
                   </div>
                   <div>
-                    <label>Avg exit price</label>
+                    <label>Prům. výstupní cena</label>
                     <input type="number" step="any" value={form.avgExitPrice} onChange={(e) => set("avgExitPrice", e.target.value)} />
                   </div>
                 </>
@@ -974,13 +974,13 @@ export function TradeFormModal() {
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
               <ScreenshotUpload
                 type="BEFORE"
-                label="Before Trade"
+                label="Před obchodem"
                 value={form.beforeScreenshot}
                 onChange={(url) => set("beforeScreenshot", url)}
               />
               <ScreenshotUpload
                 type="AFTER"
-                label="After Trade"
+                label="Po obchodu"
                 value={form.afterScreenshot}
                 onChange={(url) => set("afterScreenshot", url)}
               />

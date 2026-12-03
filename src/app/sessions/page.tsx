@@ -23,7 +23,7 @@ export default function SessionsPage() {
   return (
     <div className="space-y-6">
       <div>
-        <h1 className="text-xl font-bold">Trading Sessions</h1>
+        <h1 className="text-xl font-bold">Obchodní session</h1>
         <p className="text-sm text-muted">Výkonnost podle obchodní session a hodiny vstupu</p>
       </div>
 

@@ -51,11 +51,11 @@ export default function ReportsPage() {
 
       <KpiGrid>
         <KpiCard label="Celkový PnL" value={formatPlainCurrency(analytics.totals.totalPnl, currency)} variant={analytics.totals.totalPnl >= 0 ? "green" : "red"} />
-        <KpiCard label="Return %" value={formatPercent(analytics.totals.totalReturnPercent)} variant={analytics.totals.totalReturnPercent === null ? "default" : analytics.totals.totalReturnPercent >= 0 ? "green" : "red"} />
-        <KpiCard label="Win Rate" value={formatPercent(analytics.totals.winRate)} />
-        <KpiCard label="Profit Factor" value={Number.isFinite(analytics.rr.profitFactor) ? analytics.rr.profitFactor.toFixed(2) : "∞"} />
-        <KpiCard label="Max Drawdown" value={formatPlainCurrency(analytics.drawdown.max, currency)} variant="red" />
-        <KpiCard label="Expectancy" value={formatPlainCurrency(analytics.rr.expectancy.dollar, currency)} />
+        <KpiCard label="Výnos %" value={formatPercent(analytics.totals.totalReturnPercent)} variant={analytics.totals.totalReturnPercent === null ? "default" : analytics.totals.totalReturnPercent >= 0 ? "green" : "red"} />
+        <KpiCard label="Úspěšnost" value={formatPercent(analytics.totals.winRate)} />
+        <KpiCard label="Profit faktor" value={Number.isFinite(analytics.rr.profitFactor) ? analytics.rr.profitFactor.toFixed(2) : "∞"} />
+        <KpiCard label="Max. drawdown" value={formatPlainCurrency(analytics.drawdown.max, currency)} variant="red" />
+        <KpiCard label="Očekávaná hodnota" value={formatPlainCurrency(analytics.rr.expectancy.dollar, currency)} />
       </KpiGrid>
 
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
@@ -91,11 +91,11 @@ export default function ReportsPage() {
       <Card title="Drawdown statistiky">
         <KpiGrid>
           <KpiCard label="Aktuální DD" value={formatPlainCurrency(analytics.drawdown.current, currency)} variant="red" />
-          <KpiCard label="Max DD" value={formatPlainCurrency(analytics.drawdown.max, currency)} variant="red" />
-          <KpiCard label="Max DD %" value={formatPercent(analytics.drawdown.maxPercent)} variant="red" />
+          <KpiCard label="Max. DD" value={formatPlainCurrency(analytics.drawdown.max, currency)} variant="red" />
+          <KpiCard label="Max. DD %" value={formatPercent(analytics.drawdown.maxPercent)} variant="red" />
           <KpiCard label="Nejdelší DD" value={`${analytics.drawdown.longestDays} dní`} />
-          <KpiCard label="Avg DD délka" value={`${analytics.drawdown.averageDays.toFixed(1)} dní`} />
-          <KpiCard label="Recovery" value={analytics.drawdown.recoveryDays !== null ? `${analytics.drawdown.recoveryDays} dní` : "—"} />
+          <KpiCard label="Prům. délka DD" value={`${analytics.drawdown.averageDays.toFixed(1)} dní`} />
+          <KpiCard label="Zotavení" value={analytics.drawdown.recoveryDays !== null ? `${analytics.drawdown.recoveryDays} dní` : "—"} />
         </KpiGrid>
       </Card>
     </div>

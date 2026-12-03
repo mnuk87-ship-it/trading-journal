@@ -38,33 +38,33 @@ export default function AnalyticsPage() {
       <FilterBar filters={filters} onChange={setFilters} showSearch={false} />
 
       <section className="grid grid-cols-1 lg:grid-cols-2 gap-4">
-        <Card title="Winners">
+        <Card title="Ziskové obchody">
           <KpiGrid>
             <KpiCard label="Počet" value={String(analytics.winnersLosers.winners.total)} variant="green" />
             <KpiCard label="Nejlepší" value={formatPlainCurrency(analytics.winnersLosers.winners.best, currency)} variant="green" />
             <KpiCard label="Průměr" value={formatPlainCurrency(analytics.winnersLosers.winners.average, currency)} variant="green" />
-            <KpiCard label="Avg trvání" value={formatDuration(analytics.winnersLosers.winners.averageDuration)} />
-            <KpiCard label="Max streak" value={String(analytics.winnersLosers.winners.maxConsecutive)} />
-            <KpiCard label="Avg streak" value={analytics.winnersLosers.winners.avgConsecutive.toFixed(1)} />
+            <KpiCard label="Prům. trvání" value={formatDuration(analytics.winnersLosers.winners.averageDuration)} />
+            <KpiCard label="Nejdelší série" value={String(analytics.winnersLosers.winners.maxConsecutive)} />
+            <KpiCard label="Průměrná série" value={analytics.winnersLosers.winners.avgConsecutive.toFixed(1)} />
           </KpiGrid>
         </Card>
-        <Card title="Losers">
+        <Card title="Ztrátové obchody">
           <KpiGrid>
             <KpiCard label="Počet" value={String(analytics.winnersLosers.losers.total)} variant="red" />
             <KpiCard label="Nejhorší" value={formatPlainCurrency(analytics.winnersLosers.losers.worst, currency)} variant="red" />
             <KpiCard label="Průměr" value={formatPlainCurrency(analytics.winnersLosers.losers.average, currency)} variant="red" />
-            <KpiCard label="Avg trvání" value={formatDuration(analytics.winnersLosers.losers.averageDuration)} />
-            <KpiCard label="Max streak" value={String(analytics.winnersLosers.losers.maxConsecutive)} />
-            <KpiCard label="Avg streak" value={analytics.winnersLosers.losers.avgConsecutive.toFixed(1)} />
+            <KpiCard label="Prům. trvání" value={formatDuration(analytics.winnersLosers.losers.averageDuration)} />
+            <KpiCard label="Nejdelší série" value={String(analytics.winnersLosers.losers.maxConsecutive)} />
+            <KpiCard label="Průměrná série" value={analytics.winnersLosers.losers.avgConsecutive.toFixed(1)} />
           </KpiGrid>
         </Card>
       </section>
 
-      <Card title="Ideal RR vs. Realized RR">
+      <Card title="Ideální vs. dosažené R">
         <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 mb-4">
-          <KpiCard label="Avg Ideal RR" value={formatRR(analytics.idealRR.avgIdealRR)} />
-          <KpiCard label="Max Ideal RR" value={formatRR(analytics.idealRR.maxIdealRR)} />
-          <KpiCard label="Avg Realized RR" value={formatRR(analytics.idealRR.avgRealizedRR)} />
+          <KpiCard label="Prům. ideální R" value={formatRR(analytics.idealRR.avgIdealRR)} />
+          <KpiCard label="Max. ideální R" value={formatRR(analytics.idealRR.maxIdealRR)} />
+          <KpiCard label="Prům. dosažené R" value={formatRR(analytics.idealRR.avgRealizedRR)} />
         </div>
         <RRComparisonChart data={analytics.idealRR.series} />
       </Card>
@@ -94,7 +94,7 @@ export default function AnalyticsPage() {
         <StatsTable rows={[analytics.aPlus.aplus, analytics.aPlus.nonAplus]} currency={currency} keyLabel="Typ" />
       </Card>
 
-      <Card title="Risk management">
+      <Card title="Řízení rizika">
         <KpiGrid>
           <KpiCard label="Průměrný risk %" value={formatPercent(analytics.risk.averageRiskPercent)} />
           <KpiCard label="Průměrný risk $" value={formatPlainCurrency(analytics.risk.averageRiskDollar, currency)} />
@@ -115,7 +115,7 @@ export default function AnalyticsPage() {
       <Card title="Konfluence - jednotlivě">
         <p className="text-xs text-muted mb-3">
           Výkonnost obchodní strategie podle jednotlivých konfluencí (FVG, BPR, OB, RSI Cross 15M/5M/1H, HVN, POC).
-          Čistě analytický pohled - neovlivňuje risk, Position Size, PnL ani R:R jednotlivých obchodů.
+          Čistě analytický pohled - neovlivňuje risk, velikost pozice, PnL ani R:R jednotlivých obchodů.
         </p>
         <ConfluenceStatsTable rows={analytics.confluences.individual} currency={currency} />
       </Card>
@@ -149,7 +149,7 @@ export default function AnalyticsPage() {
         <div className="flex items-center justify-between flex-wrap gap-2 mb-3">
           <p className="text-xs text-muted">
             Detailní RSI data (hodnota, směr, zóna, timing) pro 15M (primární potvrzení) a 5M (sekundární
-            potvrzení / přesnější timing vstupu). Čistě analytický pohled - neovlivňuje risk, Position Size, PnL
+            potvrzení / přesnější timing vstupu). Čistě analytický pohled - neovlivňuje risk, velikost pozice, PnL
             ani R:R. Starší obchody bez RSI dat se do statistik nezapočítávají.
           </p>
           <label className="flex items-center gap-2 text-xs text-muted shrink-0">
@@ -166,18 +166,18 @@ export default function AnalyticsPage() {
 
         <div className="grid grid-cols-1 lg:grid-cols-3 gap-3 mb-4">
           <KpiCard
-            label="RSI 15M Cross - Win Rate"
+            label="Úspěšnost RSI Cross 15M"
             value={
               analytics.rsi.timeframe15m.overall.insufficientData
-                ? "Insufficient data"
+                ? "Málo dat"
                 : formatPercent(analytics.rsi.timeframe15m.overall.winRate)
             }
           />
           <KpiCard
-            label="RSI 5M Cross - Win Rate"
+            label="Úspěšnost RSI Cross 5M"
             value={
               analytics.rsi.timeframe5m.overall.insufficientData
-                ? "Insufficient data"
+                ? "Málo dat"
                 : formatPercent(analytics.rsi.timeframe5m.overall.winRate)
             }
           />
@@ -216,11 +216,11 @@ export default function AnalyticsPage() {
 
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-3">
           <div>
-            <h4 className="text-xs font-semibold text-accent mb-2">RSI hodnota při crossu - 15M (Winners vs Losers)</h4>
+            <h4 className="text-xs font-semibold text-accent mb-2">RSI hodnota při crossu - 15M (ziskové vs. ztrátové)</h4>
             <RsiValueAnalysisTable analysis={analytics.rsi.timeframe15m.valueAnalysis} />
           </div>
           <div>
-            <h4 className="text-xs font-semibold text-muted mb-2">RSI hodnota při crossu - 5M (Winners vs Losers)</h4>
+            <h4 className="text-xs font-semibold text-muted mb-2">RSI hodnota při crossu - 5M (ziskové vs. ztrátové)</h4>
             <RsiValueAnalysisTable analysis={analytics.rsi.timeframe5m.valueAnalysis} />
           </div>
         </div>
@@ -249,7 +249,7 @@ function RsiValueAnalysisTable({
         </thead>
         <tbody>
           <tr className="border-t border-card-border">
-            <td className="px-3 py-2 font-medium text-green">Winners</td>
+            <td className="px-3 py-2 font-medium text-green">Ziskové obchody</td>
             <td className="px-3 py-2 text-right">{analysis.winners.count}</td>
             <td className="px-3 py-2 text-right">{formatNumber(analysis.winners.average, 1)}</td>
             <td className="px-3 py-2 text-right">{formatNumber(analysis.winners.median, 1)}</td>
@@ -257,7 +257,7 @@ function RsiValueAnalysisTable({
             <td className="px-3 py-2 text-right">{formatNumber(analysis.winners.max, 1)}</td>
           </tr>
           <tr className="border-t border-card-border">
-            <td className="px-3 py-2 font-medium text-red">Losers</td>
+            <td className="px-3 py-2 font-medium text-red">Ztrátové obchody</td>
             <td className="px-3 py-2 text-right">{analysis.losers.count}</td>
             <td className="px-3 py-2 text-right">{formatNumber(analysis.losers.average, 1)}</td>
             <td className="px-3 py-2 text-right">{formatNumber(analysis.losers.median, 1)}</td>

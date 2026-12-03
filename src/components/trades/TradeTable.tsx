@@ -4,7 +4,7 @@ import { useMemo, useState } from "react";
 import Link from "next/link";
 import type { TradeDTO } from "@/types/trade";
 import { ResultBadge, DirectionBadge } from "@/components/ui/Badge";
-import { formatDateCz, formatDuration, formatPlainCurrency, formatRR, pnlColor } from "@/lib/format";
+import { formatDateCz, formatDuration, formatPlainCurrency, formatRR, pnlColor, displayKey } from "@/lib/format";
 import { useTradeModal } from "@/contexts/TradeModalContext";
 import { deleteTrade } from "@/hooks/useTrades";
 
@@ -86,13 +86,13 @@ export function TradeTable({ trades, currency, onChanged }: { trades: TradeDTO[]
               <Th label="Směr" sortKey={sortKey} sortDir={sortDir} onSort={sortBy} />
               <Th label="Session" sortKey={sortKey} sortDir={sortDir} onSort={sortBy} />
               <Th label="Setup" sortKey={sortKey} sortDir={sortDir} onSort={sortBy} />
-              <Th label="Entry" sortKey={sortKey} sortDir={sortDir} onSort={sortBy} />
+              <Th label="Vstup" sortKey={sortKey} sortDir={sortDir} onSort={sortBy} />
               <Th label="SL" sortKey={sortKey} sortDir={sortDir} onSort={sortBy} />
               <Th label="TP" sortKey={sortKey} sortDir={sortDir} onSort={sortBy} />
-              <Th label="Exit" sortKey={sortKey} sortDir={sortDir} onSort={sortBy} />
+              <Th label="Výstup" sortKey={sortKey} sortDir={sortDir} onSort={sortBy} />
               <Th label="Risk %" sortKey={sortKey} sortDir={sortDir} onSort={sortBy} />
               <Th label="PnL" k="pnl" sortKey={sortKey} sortDir={sortDir} onSort={sortBy} />
-              <Th label="RR" k="rr" sortKey={sortKey} sortDir={sortDir} onSort={sortBy} />
+              <Th label="R" k="rr" sortKey={sortKey} sortDir={sortDir} onSort={sortBy} />
               <Th label="Výsledek" sortKey={sortKey} sortDir={sortDir} onSort={sortBy} />
               <Th label="Trvání" sortKey={sortKey} sortDir={sortDir} onSort={sortBy} />
               <Th label="Foto" sortKey={sortKey} sortDir={sortDir} onSort={sortBy} />
@@ -111,7 +111,7 @@ export function TradeTable({ trades, currency, onChanged }: { trades: TradeDTO[]
                 <td className="px-3 py-2">
                   <DirectionBadge direction={t.direction} />
                 </td>
-                <td className="px-3 py-2 text-muted">{t.session}</td>
+                <td className="px-3 py-2 text-muted">{displayKey(t.session)}</td>
                 <td className="px-3 py-2 text-muted">{t.strategy?.name ?? "—"}</td>
                 <td className="px-3 py-2">{t.entryPrice}</td>
                 <td className="px-3 py-2">{t.stopLoss}</td>

@@ -61,7 +61,7 @@ export function FilterBar({
         </div>
         {showSearch && (
           <input
-            placeholder="Hledat (instrument, setup, notes, ID)..."
+            placeholder="Hledat (instrument, setup, poznámky, ID)…"
             value={filters.search ?? ""}
             onChange={(e) => onChange({ ...filters, search: e.target.value || undefined })}
             className="flex-1 min-w-[200px]"

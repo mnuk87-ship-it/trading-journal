@@ -14,9 +14,9 @@ export function RRComparisonChart({ data }: { data: { date: string; ideal: numbe
         <Tooltip
           contentStyle={CHART.tooltip}
           labelFormatter={(d) => formatDateCz(String(d))}
-          formatter={(value, name) => [`${Number(value).toFixed(2)}R`, name === "ideal" ? "Ideal RR" : "Realized RR"]}
+          formatter={(value, name) => [`${Number(value).toFixed(2)}R`, name === "ideal" ? "Ideální R" : "Dosažené R"]}
         />
-        <Legend formatter={(v) => (v === "ideal" ? "Ideal RR" : "Realized RR")} wrapperStyle={{ fontSize: 12 }} />
+        <Legend formatter={(v) => (v === "ideal" ? "Ideální R" : "Dosažené R")} wrapperStyle={{ fontSize: 12 }} />
         <Line type="monotone" dataKey="ideal" stroke={CHART.accent} strokeWidth={2} dot={false} />
         <Line type="monotone" dataKey="realized" stroke={CHART.green} strokeWidth={2} dot={false} />
       </LineChart>
