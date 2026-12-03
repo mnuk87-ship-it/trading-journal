@@ -16,7 +16,7 @@ export function KpiCard({
   const valueColor =
     variant === "green" ? "text-green" : variant === "red" ? "text-red" : variant === "accent" ? "text-accent" : "text-foreground";
   return (
-    <div className="bg-card border border-card-border rounded-2xl p-4 flex flex-col gap-1.5 min-w-0">
+    <div className="bg-card border border-card-border rounded-2xl p-4 flex flex-col gap-1.5 min-w-0 shadow-card">
       <span className="text-[11px] uppercase tracking-wide text-muted font-medium truncate">{label}</span>
       <span className={clsx("text-2xl font-bold tabular-nums", valueColor)}>{value}</span>
       {sub && <span className="text-xs text-muted-2">{sub}</span>}

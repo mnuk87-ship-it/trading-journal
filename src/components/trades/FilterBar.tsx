@@ -49,7 +49,7 @@ export function FilterBar({
   }
 
   return (
-    <div className="bg-card border border-card-border rounded-2xl p-4 space-y-3">
+    <div className="bg-card border border-card-border rounded-2xl p-4 space-y-3 shadow-card">
       <div className="flex flex-wrap items-center gap-3">
         <div className="flex items-center gap-2">
           <label className="!mb-0 text-xs">Od</label>

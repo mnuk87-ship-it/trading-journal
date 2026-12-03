@@ -12,6 +12,7 @@ import {
 } from "recharts";
 import type { EquityPoint } from "@/lib/analytics";
 import { formatDateCz, formatPlainCurrency } from "@/lib/format";
+import { CHART } from "@/lib/chart-theme";
 
 type Mode = "balance" | "pnl" | "pnlPercent";
 
@@ -20,7 +21,7 @@ export function EquityCurveChart({ data, currency = "USD" }: { data: EquityPoint
   const [showDrawdown, setShowDrawdown] = useState(true);
 
   const key = mode === "balance" ? "balance" : mode === "pnl" ? "cumulativePnl" : "pnlPercent";
-  const color = "#3b82f6";
+  const color = CHART.accent;
 
   return (
     <div>
@@ -57,22 +58,22 @@ export function EquityCurveChart({ data, currency = "USD" }: { data: EquityPoint
               <stop offset="95%" stopColor={color} stopOpacity={0} />
             </linearGradient>
             <linearGradient id="ddFill" x1="0" y1="0" x2="0" y2="1">
-              <stop offset="5%" stopColor="#ef4444" stopOpacity={0.3} />
-              <stop offset="95%" stopColor="#ef4444" stopOpacity={0} />
+              <stop offset="5%" stopColor={CHART.red} stopOpacity={0.3} />
+              <stop offset="95%" stopColor={CHART.red} stopOpacity={0} />
             </linearGradient>
           </defs>
-          <CartesianGrid strokeDasharray="3 3" stroke="#23232a" vertical={false} />
+          <CartesianGrid strokeDasharray="3 3" stroke={CHART.grid} vertical={false} />
           <XAxis
             dataKey="date"
             tickFormatter={(d) => formatDateCz(d)}
-            stroke="#5e5e68"
+            stroke={CHART.axis}
             fontSize={11}
             tickLine={false}
             minTickGap={30}
           />
-          <YAxis stroke="#5e5e68" fontSize={11} tickLine={false} axisLine={false} width={70} />
+          <YAxis stroke={CHART.axis} fontSize={11} tickLine={false} axisLine={false} width={70} />
           <Tooltip
-            contentStyle={{ background: "#141417", border: "1px solid #23232a", borderRadius: 10, fontSize: 12 }}
+            contentStyle={CHART.tooltip}
             labelFormatter={(d) => formatDateCz(String(d))}
             formatter={(value, name) => {
               const num = Number(value);
@@ -84,7 +85,7 @@ export function EquityCurveChart({ data, currency = "USD" }: { data: EquityPoint
             }}
           />
           {showDrawdown && (
-            <Area type="monotone" dataKey="drawdown" stroke="#ef4444" fill="url(#ddFill)" strokeWidth={1} name="Drawdown" />
+            <Area type="monotone" dataKey="drawdown" stroke={CHART.red} fill="url(#ddFill)" strokeWidth={1} name="Drawdown" />
           )}
           <Area type="monotone" dataKey={key} stroke={color} fill="url(#equityFill)" strokeWidth={2} name={key} />
         </AreaChart>

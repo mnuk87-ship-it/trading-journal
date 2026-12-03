@@ -2,6 +2,7 @@
 
 import { ResponsiveContainer, BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip, Cell } from "recharts";
 import { formatPlainCurrency } from "@/lib/format";
+import { CHART } from "@/lib/chart-theme";
 
 export function BreakdownBarChart<T extends { key: string }>({
   data,
@@ -18,16 +19,16 @@ export function BreakdownBarChart<T extends { key: string }>({
   return (
     <ResponsiveContainer width="100%" height={height}>
       <BarChart data={data as Record<string, unknown>[]} margin={{ top: 5, right: 10, left: 0, bottom: 0 }}>
-        <CartesianGrid strokeDasharray="3 3" stroke="#23232a" vertical={false} />
-        <XAxis dataKey="key" stroke="#5e5e68" fontSize={11} tickLine={false} />
-        <YAxis stroke="#5e5e68" fontSize={11} tickLine={false} axisLine={false} width={60} />
+        <CartesianGrid strokeDasharray="3 3" stroke={CHART.grid} vertical={false} />
+        <XAxis dataKey="key" stroke={CHART.axis} fontSize={11} tickLine={false} />
+        <YAxis stroke={CHART.axis} fontSize={11} tickLine={false} axisLine={false} width={60} />
         <Tooltip
-          contentStyle={{ background: "#141417", border: "1px solid #23232a", borderRadius: 10, fontSize: 12 }}
+          contentStyle={CHART.tooltip}
           formatter={(value) => [formatPlainCurrency(Number(value), currency), "PnL"]}
         />
         <Bar dataKey={dk} radius={[4, 4, 0, 0]}>
           {data.map((d, i) => (
-            <Cell key={i} fill={(d[dataKey] as number) >= 0 ? "#22c55e" : "#ef4444"} />
+            <Cell key={i} fill={(d[dataKey] as number) >= 0 ? CHART.green : CHART.red} />
           ))}
         </Bar>
       </BarChart>

@@ -408,9 +408,9 @@ export function TradeFormModal() {
   ];
 
   return (
-    <div className="fixed inset-0 z-[100] flex items-center justify-center bg-black/70 p-2 sm:p-4" onClick={close}>
+    <div className="fixed inset-0 z-[100] flex items-center justify-center bg-black/40 p-2 sm:p-4" onClick={close}>
       <div
-        className="bg-card border border-card-border rounded-2xl w-full max-w-3xl max-h-[92vh] overflow-y-auto"
+        className="bg-card border border-card-border rounded-2xl shadow-modal w-full max-w-3xl max-h-[92vh] overflow-y-auto"
         onClick={(e) => e.stopPropagation()}
       >
         <div className="flex items-center justify-between px-5 py-4 border-b border-card-border sticky top-0 bg-card z-10">

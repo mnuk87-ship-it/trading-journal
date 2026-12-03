@@ -40,7 +40,7 @@ export function Sidebar({ mobileOpen, onCloseMobile }: { mobileOpen: boolean; on
   return (
     <>
       {mobileOpen && (
-        <div className="fixed inset-0 z-40 bg-black/60 lg:hidden" onClick={onCloseMobile} />
+        <div className="fixed inset-0 z-40 bg-black/30 lg:hidden" onClick={onCloseMobile} />
       )}
       <aside
         className={clsx(
