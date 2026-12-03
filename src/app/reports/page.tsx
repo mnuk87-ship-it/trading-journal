@@ -51,7 +51,7 @@ export default function ReportsPage() {
 
       <KpiGrid>
         <KpiCard label="Celkový PnL" value={formatPlainCurrency(analytics.totals.totalPnl, currency)} variant={analytics.totals.totalPnl >= 0 ? "green" : "red"} />
-        <KpiCard label="Return %" value={formatPercent(analytics.totals.totalReturnPercent)} variant={analytics.totals.totalReturnPercent >= 0 ? "green" : "red"} />
+        <KpiCard label="Return %" value={formatPercent(analytics.totals.totalReturnPercent)} variant={analytics.totals.totalReturnPercent === null ? "default" : analytics.totals.totalReturnPercent >= 0 ? "green" : "red"} />
         <KpiCard label="Win Rate" value={formatPercent(analytics.totals.winRate)} />
         <KpiCard label="Profit Factor" value={Number.isFinite(analytics.rr.profitFactor) ? analytics.rr.profitFactor.toFixed(2) : "∞"} />
         <KpiCard label="Max Drawdown" value={formatPlainCurrency(analytics.drawdown.max, currency)} variant="red" />

@@ -225,10 +225,19 @@ export interface EquityPoint {
   pnl: number;
   cumulativePnl: number;
   balance: number;
-  pnlPercent: number;
+  pnlPercent: number | null; // null = účet nemá nastavený počáteční zůstatek
   drawdown: number; // v $, 0 nebo záporné
-  drawdownPercent: number;
+  drawdownPercent: number | null;
   tradeCount: number;
+}
+
+/**
+ * Procento `value` z `base`. Bez kladného počátečního zůstatku nemají
+ * procentní metriky smysl (dělilo by se nulou nebo malým číslem), proto null
+ * - UI pak zobrazí "—" místo zavádějícího čísla.
+ */
+function percentOf(value: number, base: number): number | null {
+  return base > 0 ? (value / base) * 100 : null;
 }
 
 export function getEquityCurve(trades: TradeDTO[], startingBalance: number): EquityPoint[] {
@@ -253,9 +262,9 @@ export function getEquityCurve(trades: TradeDTO[], startingBalance: number): Equ
       pnl: dayPnl,
       cumulativePnl: cumulative,
       balance,
-      pnlPercent: startingBalance ? (cumulative / startingBalance) * 100 : 0,
+      pnlPercent: percentOf(cumulative, startingBalance),
       drawdown,
-      drawdownPercent: peak ? (drawdown / peak) * 100 : 0,
+      drawdownPercent: startingBalance > 0 ? percentOf(drawdown, peak) : null,
       tradeCount: dayTrades.length,
     });
   }
@@ -264,9 +273,9 @@ export function getEquityCurve(trades: TradeDTO[], startingBalance: number): Equ
 
 export interface DrawdownStats {
   current: number;
-  currentPercent: number;
+  currentPercent: number | null;
   max: number;
-  maxPercent: number;
+  maxPercent: number | null;
   longestDays: number;
   averageDays: number;
   recoveryDays: number | null;
@@ -275,10 +284,11 @@ export interface DrawdownStats {
 export function getDrawdownStats(trades: TradeDTO[], startingBalance: number): DrawdownStats {
   const curve = getEquityCurve(trades, startingBalance);
   if (!curve.length) {
-    return { current: 0, currentPercent: 0, max: 0, maxPercent: 0, longestDays: 0, averageDays: 0, recoveryDays: null };
+    const zeroPercent = startingBalance > 0 ? 0 : null;
+    return { current: 0, currentPercent: zeroPercent, max: 0, maxPercent: zeroPercent, longestDays: 0, averageDays: 0, recoveryDays: null };
   }
   let maxDd = 0;
-  let maxDdPercent = 0;
+  let maxDdPercent: number | null = startingBalance > 0 ? 0 : null;
   let peak = startingBalance;
   let peakIdx = 0;
   let inDrawdown = false;
@@ -304,7 +314,9 @@ export function getDrawdownStats(trades: TradeDTO[], startingBalance: number): D
       longest = Math.max(longest, i - ddStart);
     }
     maxDd = Math.min(maxDd, p.drawdown);
-    maxDdPercent = Math.min(maxDdPercent, p.drawdownPercent);
+    if (maxDdPercent !== null && p.drawdownPercent !== null) {
+      maxDdPercent = Math.min(maxDdPercent, p.drawdownPercent);
+    }
   });
 
   const last = curve[curve.length - 1];
@@ -441,7 +453,7 @@ export function getByWeek(trades: TradeDTO[], startingBalance: number) {
       const stats = buildGroupStats(key, group);
       return {
         ...stats,
-        returnPercent: startingBalance ? (stats.pnl / startingBalance) * 100 : 0,
+        returnPercent: percentOf(stats.pnl, startingBalance),
         maxDrawdown: getDrawdownStats(group, startingBalance).max,
       };
     })
@@ -455,7 +467,7 @@ export function getByMonth(trades: TradeDTO[], startingBalance: number) {
       const stats = buildGroupStats(key, group);
       return {
         ...stats,
-        returnPercent: startingBalance ? (stats.pnl / startingBalance) * 100 : 0,
+        returnPercent: percentOf(stats.pnl, startingBalance),
         profitFactor: getProfitFactor(group),
         maxDrawdown: getDrawdownStats(group, startingBalance).max,
       };
@@ -531,7 +543,7 @@ export interface CalendarDay {
   pnl: number;
   trades: number;
   winRate: number;
-  returnPercent: number;
+  returnPercent: number | null;
 }
 
 export function getCalendarData(trades: TradeDTO[], startingBalance: number): CalendarDay[] {
@@ -541,7 +553,7 @@ export function getCalendarData(trades: TradeDTO[], startingBalance: number): Ca
     pnl: getTotalPnl(group),
     trades: group.length,
     winRate: getWinRate(group),
-    returnPercent: startingBalance ? (getTotalPnl(group) / startingBalance) * 100 : 0,
+    returnPercent: percentOf(getTotalPnl(group), startingBalance),
   }));
 }
 
@@ -787,7 +799,7 @@ export function getFullAnalytics(
       lossRate: getLossRate(trades),
       breakevenRate: getBreakevenRate(trades),
       totalPnl: getTotalPnl(trades),
-      totalReturnPercent: startingBalance ? (getTotalPnl(trades) / startingBalance) * 100 : 0,
+      totalReturnPercent: percentOf(getTotalPnl(trades), startingBalance),
     },
     rr: {
       averageRR: getAverageRR(trades),

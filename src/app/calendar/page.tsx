@@ -28,7 +28,7 @@ export default function CalendarPage() {
   const [month, setMonth] = useState(() => new Date());
 
   const byDate = useMemo(() => {
-    const m = new Map<string, { date: string; pnl: number; trades: number; winRate: number; returnPercent: number }>();
+    const m = new Map<string, { date: string; pnl: number; trades: number; winRate: number; returnPercent: number | null }>();
     if (!data) return m;
     for (const d of data.analytics.calendar) m.set(d.date, d);
     return m;

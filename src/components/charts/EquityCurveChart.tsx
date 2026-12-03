@@ -77,7 +77,7 @@ export function EquityCurveChart({ data, currency = "USD" }: { data: EquityPoint
             formatter={(value, name) => {
               const num = Number(value);
               if (name === key) {
-                if (mode === "pnlPercent") return [`${num.toFixed(2)}%`, "PnL %"];
+                if (mode === "pnlPercent") return [value === null || value === undefined ? "—" : `${num.toFixed(2)}%`, "PnL %"];
                 return [formatPlainCurrency(num, currency), mode === "balance" ? "Balance" : "PnL"];
               }
               return [String(value), String(name)];

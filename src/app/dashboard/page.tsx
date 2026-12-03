@@ -49,7 +49,7 @@ export default function DashboardPage() {
           <KpiCard
             label="Total Return %"
             value={formatPercent(analytics.totals.totalReturnPercent)}
-            variant={analytics.totals.totalReturnPercent >= 0 ? "green" : "red"}
+            variant={analytics.totals.totalReturnPercent === null ? "default" : analytics.totals.totalReturnPercent >= 0 ? "green" : "red"}
           />
           <KpiCard label="Current Drawdown" value={formatPlainCurrency(analytics.drawdown.current, currency)} variant="red" />
           <KpiCard label="Max Drawdown" value={formatPlainCurrency(analytics.drawdown.max, currency)} variant="red" />
