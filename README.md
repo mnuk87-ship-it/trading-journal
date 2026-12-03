@@ -56,6 +56,8 @@ DATABASE_URL="file:./dev.db"
 npm run build   # produkční build
 npm run start   # spuštění produkčního buildu
 npm run lint    # ESLint
+npm test        # testy výpočtů (risk, PnL, R:R, statistiky, drawdown)
+npm run verify:data  # kontrola uložených obchodů v lokální databázi (jen čte)
 ```
 
 ## Struktura projektu
