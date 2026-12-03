@@ -27,7 +27,46 @@ Osobní deníkovací a analytická aplikace pro obchodníky na finančních trz�
 
 Hlavní entity (viz `prisma/schema.prisma`): `User`, `Account`, `Instrument`, `Strategy`, `Tag`, `Trade`, `Confluence`, `Screenshot`. Obchod (`Trade`) je centrální entita nesoucí veškerá obchodní, risk-management i psychologická data a vazby na strategii, tagy, konfluence a screenshoty.
 
-## Spuštění
+## Rychlé spuštění na Macu (bez terminálu)
+
+Dvakrát klikněte na **`Spustit Trading Journal.command`** v kořeni projektu. Spouštěč:
+
+1. při prvním spuštění nainstaluje závislosti (vyžaduje [Node.js](https://nodejs.org) LTS, verze 22.16 nebo novější),
+2. jednou denně automaticky zazálohuje databázi a screenshoty,
+3. spustí aplikaci a otevře ji v prohlížeči na <http://localhost:3000>.
+
+Aplikaci vypnete zavřením okna Terminálu (nebo Ctrl+C). Pokud macOS při prvním
+otevření soubor zablokuje, klikněte na něj pravým tlačítkem → Otevřít.
+
+> Aplikace běží jen na vašem počítači. Dokud běží, je dostupná i z ostatních
+> zařízení ve stejné Wi-Fi síti (např. z mobilu) na adrese, kterou Terminál
+> vypíše jako „Network“. Nemá přihlašování, proto ji nespouštějte ve veřejné síti.
+
+## Záloha a obnova dat
+
+Data jsou jen ve dvou místech: databáze `prisma/dev.db` a obrázky v `public/uploads/`.
+Obojí zálohují tyto příkazy (nic nemažou):
+
+```bash
+npm run backup                 # nová záloha
+npm run backup -- --seznam     # seznam záloh
+npm run restore                # návod a seznam záloh
+npm run restore -- <název>     # ukáže, co by se obnovilo (nic nemění)
+npm run restore -- <název> --potvrdit   # obnoví (aplikace musí být vypnutá)
+```
+
+- Zálohy se ukládají do složky **`trading-journal-zalohy/` vedle projektu**, takže přežijí
+  i smazání projektu. Jinou složku (např. iCloud Drive) nastavíte proměnnou `TJ_BACKUP_DIR`.
+- Každá záloha obsahuje `dev.db`, složku `uploads/` a `zaloha.json` s počty záznamů.
+- Před každou obnovou se automaticky vytvoří záloha současného stavu.
+- Obnova obrázky jen doplní, žádný existující soubor nesmaže.
+- Pro přenos na jiný počítač stačí zkopírovat složku zálohy a spustit obnovu.
+
+Export CSV/JSON na stránce Obchody slouží k analýze v jiných nástrojích.
+Opakovaný import stejného CSV obchody nezdvojí: už existující obchody
+(stejný den, čas, instrument, směr, vstup a velikost) se přeskočí.
+
+## Spuštění pro vývoj
 
 ```bash
 # instalace závislostí
@@ -58,6 +97,7 @@ npm run start   # spuštění produkčního buildu
 npm run lint    # ESLint
 npm test        # testy výpočtů (risk, PnL, R:R, statistiky, drawdown)
 npm run verify:data  # kontrola uložených obchodů v lokální databázi (jen čte)
+npm run backup       # záloha databáze a screenshotů (viz výše)
 ```
 
 ## Struktura projektu

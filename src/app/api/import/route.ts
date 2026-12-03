@@ -3,6 +3,7 @@ import { prisma } from "@/lib/prisma";
 import { ensureDefaultAccount } from "@/lib/account";
 import { computeTrade, calcRiskPercent } from "@/lib/calculations";
 import type { Direction, Session, Timeframe } from "@/types/trade";
+import { tradeKey } from "@/lib/trade-key";
 
 interface ImportRow {
   date: string;
@@ -48,6 +49,16 @@ export async function POST(req: Request) {
 
   const strategyCache = new Map<string, string>();
 
+  // Ochrana proti duplicitám: obchody, které už v účtu jsou (nebo se objevily
+  // dřív v tomtéž souboru), se přeskočí. Opakovaný import stejného CSV tak
+  // nic nezdvojí.
+  const existing = await prisma.trade.findMany({
+    where: { accountId },
+    select: { date: true, time: true, instrument: true, direction: true, entryPrice: true, positionSize: true },
+  });
+  const seen = new Set(existing.map((t) => tradeKey({ ...t, date: t.date.toISOString().slice(0, 10) })));
+  const skipped: { row: number; message: string }[] = [];
+
   for (let i = 0; i < rows.length; i++) {
     const row = rows[i];
     try {
@@ -87,6 +98,13 @@ export async function POST(req: Request) {
       const time = row.time ?? "09:30";
       const instrument = row.instrument.toUpperCase();
 
+      const date = normalizeDate(row.date);
+      const key = tradeKey({ date, time, instrument, direction, entryPrice, positionSize });
+      if (seen.has(key)) {
+        skipped.push({ row: i + 1, message: `${date} ${time} ${instrument} ${direction} už existuje` });
+        continue;
+      }
+
       const calc = computeTrade({
         instrument,
         direction,
@@ -106,7 +124,7 @@ export async function POST(req: Request) {
           accountId,
           instrument,
           direction,
-          date: new Date(normalizeDate(row.date) + "T00:00:00.000Z"),
+          date: new Date(date + "T00:00:00.000Z"),
           time,
           session,
           timeframe,
@@ -130,11 +148,12 @@ export async function POST(req: Request) {
           durationMinutes: calc.durationMinutes,
         },
       });
+      seen.add(key);
       imported++;
     } catch (e) {
       errors.push({ row: i + 1, message: e instanceof Error ? e.message : "Neznámá chyba" });
     }
   }
 
-  return NextResponse.json({ imported, errors, total: rows.length });
+  return NextResponse.json({ imported, skipped, errors, total: rows.length });
 }

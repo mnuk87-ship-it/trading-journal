@@ -40,7 +40,12 @@ export function ImportCsvModal({ onClose, onImported }: { onClose: () => void; o
   const [rows, setRows] = useState<Record<string, string>[]>([]);
   const [columns, setColumns] = useState<string[]>([]);
   const [mapping, setMapping] = useState<Partial<Record<TargetKey, string>>>({});
-  const [result, setResult] = useState<{ imported: number; total: number; errors: { row: number; message: string }[] } | null>(null);
+  const [result, setResult] = useState<{
+    imported: number;
+    total: number;
+    skipped?: { row: number; message: string }[];
+    errors: { row: number; message: string }[];
+  } | null>(null);
   const [importing, setImporting] = useState(false);
   const inputRef = useRef<HTMLInputElement>(null);
 
@@ -162,7 +167,22 @@ export function ImportCsvModal({ onClose, onImported }: { onClose: () => void; o
             <div className="space-y-2">
               <div className="text-sm">
                 Importováno <span className="text-green font-semibold">{result.imported}</span> z {result.total} řádků.
+                {!!result.skipped?.length && (
+                  <> Přeskočeno <span className="font-semibold">{result.skipped.length}</span> obchodů, které už v deníku jsou.</>
+                )}
               </div>
+              {!!result.skipped?.length && (
+                <details className="text-xs text-muted bg-surface-2 rounded-lg p-3">
+                  <summary className="cursor-pointer">Zobrazit přeskočené</summary>
+                  <div className="max-h-40 overflow-y-auto mt-2 space-y-1">
+                    {result.skipped.map((e, i) => (
+                      <div key={i}>
+                        Řádek {e.row}: {e.message}
+                      </div>
+                    ))}
+                  </div>
+                </details>
+              )}
               {result.errors.length > 0 && (
                 <div className="max-h-48 overflow-y-auto text-xs text-red space-y-1 bg-red-soft rounded-lg p-3">
                   {result.errors.map((e, i) => (
