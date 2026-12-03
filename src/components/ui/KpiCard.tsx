@@ -18,12 +18,22 @@ export function KpiCard({
   return (
     <div className="bg-card border border-card-border rounded-2xl p-4 flex flex-col gap-1.5 min-w-0 shadow-card">
       <span className="text-[11px] uppercase tracking-wide text-muted font-medium truncate">{label}</span>
-      <span className={clsx("text-2xl font-bold tabular-nums", valueColor)}>{value}</span>
+      <span className={clsx("text-xl sm:text-2xl font-bold tabular-nums whitespace-nowrap", valueColor)}>{value}</span>
       {sub && <span className="text-xs text-muted-2">{sub}</span>}
     </div>
   );
 }
 
-export function KpiGrid({ children }: { children: React.ReactNode }) {
-  return <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 xl:grid-cols-6 gap-3">{children}</div>;
+/** `dense` = mřížka uvnitř poloviční karty (méně sloupců, aby se čísla neořezávala). */
+export function KpiGrid({ children, dense = false }: { children: React.ReactNode; dense?: boolean }) {
+  return (
+    <div
+      className={clsx(
+        "grid gap-3",
+        dense ? "grid-cols-[repeat(auto-fill,minmax(160px,1fr))]" : "grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 xl:grid-cols-6"
+      )}
+    >
+      {children}
+    </div>
+  );
 }

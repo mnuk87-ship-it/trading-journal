@@ -39,7 +39,7 @@ export default function AnalyticsPage() {
 
       <section className="grid grid-cols-1 lg:grid-cols-2 gap-4">
         <Card title="Ziskové obchody">
-          <KpiGrid>
+          <KpiGrid dense>
             <KpiCard label="Počet" value={String(analytics.winnersLosers.winners.total)} variant="green" />
             <KpiCard label="Nejlepší" value={formatPlainCurrency(analytics.winnersLosers.winners.best, currency)} variant="green" />
             <KpiCard label="Průměr" value={formatPlainCurrency(analytics.winnersLosers.winners.average, currency)} variant="green" />
@@ -49,7 +49,7 @@ export default function AnalyticsPage() {
           </KpiGrid>
         </Card>
         <Card title="Ztrátové obchody">
-          <KpiGrid>
+          <KpiGrid dense>
             <KpiCard label="Počet" value={String(analytics.winnersLosers.losers.total)} variant="red" />
             <KpiCard label="Nejhorší" value={formatPlainCurrency(analytics.winnersLosers.losers.worst, currency)} variant="red" />
             <KpiCard label="Průměr" value={formatPlainCurrency(analytics.winnersLosers.losers.average, currency)} variant="red" />

@@ -1,5 +1,6 @@
 "use client";
 
+import { useState } from "react";
 import { SESSIONS, DIRECTIONS, TIMEFRAMES } from "@/types/trade";
 import type { TradeFilters } from "@/types/trade";
 import { dictionary } from "@/lib/i18n";
@@ -41,6 +42,15 @@ export function FilterBar({
     onChange({ ...filters, [key]: next.length ? next : undefined });
   }
 
+  // Podrobné filtry jsou ve výchozím stavu sbalené - základní lišta (datum,
+  // hledání, A+) zůstává vždy vidět. Počet aktivních podrobných filtrů je
+  // vidět na tlačítku, takže filtr nikdy "nezmizí" bez povšimnutí.
+  const [expanded, setExpanded] = useState(false);
+  const BASIC_KEYS = new Set(["from", "to", "search", "isAPlus", "accountId"]);
+  const detailCount = Object.entries(filters).filter(
+    ([k, v]) => !BASIC_KEYS.has(k) && v !== undefined && !(Array.isArray(v) && v.length === 0)
+  ).length;
+
   const active = (key: MultiKey, value: string) => ((filters[key] as string[] | undefined) ?? []).includes(value);
 
   // Tri-stavový toggle pro boolean filtry (undefined = "vše", true/false = aktivní volba).
@@ -75,14 +85,24 @@ export function FilterBar({
           />
           Pouze A+
         </label>
-        <button
-          onClick={() => onChange({})}
-          className="text-xs text-muted hover:text-foreground ml-auto"
-        >
-          Vymazat filtry
-        </button>
+        <div className="flex items-center gap-3 ml-auto">
+          <button
+            type="button"
+            onClick={() => setExpanded((e) => !e)}
+            aria-expanded={expanded}
+            className="text-xs font-medium text-accent hover:underline"
+          >
+            {expanded ? "Skrýt filtry" : "Další filtry"}
+            {detailCount > 0 && ` (${detailCount})`}
+          </button>
+          <button onClick={() => onChange({})} className="text-xs text-muted hover:text-foreground">
+            Vymazat filtry
+          </button>
+        </div>
       </div>
 
+      {expanded && (
+      <>
       <div className="flex flex-wrap gap-4 text-xs">
         <FilterGroup label="Instrument">
           {instruments.map((i) => (
@@ -187,6 +207,8 @@ export function FilterBar({
           />
         </div>
       </div>
+      </>
+      )}
     </div>
   );
 }

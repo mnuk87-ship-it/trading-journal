@@ -16,6 +16,8 @@ import {
   type Direction,
 } from "@/types/trade";
 import { computeTrade, calcRecommendedPositionSize, calcRiskPercent } from "@/lib/calculations";
+import { suggestSession } from "@/lib/sessions";
+import { format } from "date-fns";
 import { getContractSpec } from "@/lib/contractSpecs";
 import { CONFLUENCE_DEFS } from "@/lib/confluences";
 import { RSI_DIRECTIONS } from "@/lib/rsi";
@@ -89,8 +91,10 @@ interface FormState {
 }
 
 function emptyForm(defaults: { instrument: string; session: string; riskPct: number }): FormState {
-  const today = new Date().toISOString().slice(0, 10);
-  const now = new Date().toISOString().slice(11, 16);
+  // Místní datum a čas (toISOString() by vrátil UTC - v zimě o hodinu,
+  // v létě o dvě méně a kolem půlnoci i jiné datum).
+  const today = format(new Date(), "yyyy-MM-dd");
+  const now = format(new Date(), "HH:mm");
   return {
     instrument: defaults.instrument,
     direction: "LONG",
@@ -170,6 +174,9 @@ export function TradeFormModal() {
   const [generalError, setGeneralError] = useState<string | null>(null);
   const [newStrategyName, setNewStrategyName] = useState("");
   const [newInstrument, setNewInstrument] = useState("");
+  // Session se u nového obchodu navrhuje podle data a času vstupu. Jakmile ji
+  // uživatel vybere ručně (nebo upravuje existující obchod), návrh ji už nepřepíše.
+  const [sessionAuto, setSessionAuto] = useState(true);
 
   // Render-phase adjustment (viz https://react.dev/learn/you-might-not-need-an-effect#adjusting-some-state-when-a-prop-changes):
   // při otevření modalu / změně editovaného obchodu / změně účtu okamžitě
@@ -185,6 +192,7 @@ export function TradeFormModal() {
     setPrevAccount(account);
     if (open) {
       setTab("basic");
+      setSessionAuto(!editingTrade);
       setErrors({});
       setGeneralError(null);
       if (editingTrade) {
@@ -248,13 +256,12 @@ export function TradeFormModal() {
           afterScreenshot: editingTrade.screenshots.find((s) => s.type === "AFTER")?.url ?? null,
         });
       } else {
-        setForm(
-          emptyForm({
-            instrument: account?.defaultInstrument ?? "NQ",
-            session: account?.defaultSession ?? "New York",
-            riskPct: account?.defaultRiskPct ?? 1,
-          })
-        );
+        const fresh = emptyForm({
+          instrument: account?.defaultInstrument ?? "NQ",
+          session: account?.defaultSession ?? "New York",
+          riskPct: account?.defaultRiskPct ?? 1,
+        });
+        setForm({ ...fresh, session: suggestSession(fresh.date, fresh.time, account?.timezone) ?? fresh.session });
       }
     }
   }
@@ -294,6 +301,16 @@ export function TradeFormModal() {
 
   function set<K extends keyof FormState>(key: K, value: FormState[K]) {
     setForm((f) => ({ ...f, [key]: value }));
+  }
+
+  /** Změna data/času vstupu - pokud je zapnutý návrh, rovnou přepočítá session. */
+  function setWhen(key: "date" | "time", value: string) {
+    setForm((f) => {
+      const next = { ...f, [key]: value };
+      if (!sessionAuto) return next;
+      const suggested = suggestSession(next.date, next.time, account?.timezone);
+      return suggested ? { ...next, session: suggested } : next;
+    });
   }
 
   function toggleConfluence(key: string) {
@@ -498,21 +515,42 @@ export function TradeFormModal() {
 
               <div>
                 <label>Datum</label>
-                <input type="date" value={form.date} onChange={(e) => set("date", e.target.value)} />
+                <input type="date" value={form.date} onChange={(e) => setWhen("date", e.target.value)} />
               </div>
               <div>
                 <label>Čas vstupu</label>
-                <input type="time" value={form.time} onChange={(e) => set("time", e.target.value)} />
+                <input type="time" value={form.time} onChange={(e) => setWhen("time", e.target.value)} />
               </div>
               <div>
                 <label>Session</label>
-                <select value={form.session} onChange={(e) => set("session", e.target.value)}>
+                <select
+                  value={form.session}
+                  onChange={(e) => {
+                    set("session", e.target.value);
+                    setSessionAuto(false);
+                  }}
+                >
                   {SESSIONS.map((s) => (
                     <option key={s} value={s}>
                       {dictionary.session[s]}
                     </option>
                   ))}
                 </select>
+                {sessionAuto ? (
+                  <p className="text-[11px] text-muted-2 mt-1">Navrženo podle času vstupu</p>
+                ) : (
+                  <button
+                    type="button"
+                    className="text-[11px] text-accent hover:underline mt-1"
+                    onClick={() => {
+                      setSessionAuto(true);
+                      const suggested = suggestSession(form.date, form.time, account?.timezone);
+                      if (suggested) set("session", suggested);
+                    }}
+                  >
+                    Navrhnout podle času
+                  </button>
+                )}
               </div>
 
               <div>
@@ -552,7 +590,7 @@ export function TradeFormModal() {
                 {recommended ? (
                   <div className="flex items-center justify-between gap-2 bg-surface-2 rounded-lg px-3 py-2 text-xs">
                     <div className="text-muted">
-                      Doporučená (max) position size při {form.riskPercentInput}% risku:{" "}
+                      Doporučená (max) velikost pozice při {form.riskPercentInput}% risku:{" "}
                       <span className="font-semibold text-foreground">{recommended.maxContracts} ks</span>{" "}
                       <span className="text-muted-2">
                         (přesně {recommended.exact.toFixed(2)} ks · point value {contractSpec.pointValue}$ ·
@@ -571,7 +609,9 @@ export function TradeFormModal() {
                   </div>
                 ) : (
                   <div className="text-xs text-muted-2">
-                    Doporučená position size se zobrazí po vyplnění Entry, Stop Loss a Risk %.
+                    {account && account.startingBalance <= 0
+                      ? "Doporučená velikost pozice se zobrazí po nastavení počátečního zůstatku účtu v Nastavení."
+                      : "Doporučená velikost pozice se zobrazí po vyplnění vstupu, Stop Loss a Risk %."}
                   </div>
                 )}
               </div>
@@ -616,7 +656,10 @@ export function TradeFormModal() {
                   <div>
                     <div className="text-muted">Risk %</div>
                     <div className="font-semibold">
-                      {account ? `${(calcRiskPercent(preview.riskDollar, account.startingBalance) ?? 0).toFixed(3)}%` : "—"}
+                      {(() => {
+                        const pct = account ? calcRiskPercent(preview.riskDollar, account.startingBalance) : null;
+                        return pct === null ? "—" : `${pct.toFixed(3)}%`;
+                      })()}
                     </div>
                   </div>
                   <div>
