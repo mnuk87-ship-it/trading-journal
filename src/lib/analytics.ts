@@ -347,7 +347,7 @@ export function getDurationStats(trades: TradeDTO[]) {
   };
 }
 
-interface GroupStats {
+export interface GroupStats {
   key: string;
   trades: number;
   wins: number;
@@ -361,7 +361,7 @@ interface GroupStats {
   averageDuration: number;
 }
 
-function buildGroupStats(key: string, group: TradeDTO[]): GroupStats {
+export function buildGroupStats(key: string, group: TradeDTO[]): GroupStats {
   return {
     key,
     trades: group.length,
@@ -501,7 +501,7 @@ export function getRiskStats(trades: TradeDTO[]) {
   };
 }
 
-export interface PsychologyGroupStats extends GroupStats {}
+export type PsychologyGroupStats = GroupStats;
 
 export function getPsychologyStats(trades: TradeDTO[]) {
   const c = closed(trades);

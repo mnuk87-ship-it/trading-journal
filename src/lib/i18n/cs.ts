@@ -6,6 +6,7 @@ const cs = {
     trades: "Obchody",
     calendar: "Kalendář",
     analytics: "Analytika",
+    edgeFinder: "Edge Finder",
     strategies: "Strategie",
     sessions: "Session",
     psychology: "Psychologie",
